@@ -1,18 +1,17 @@
 "use client";
-// Recursos (maqueta 1167 y 2815-2816): cuatro pestañas con la barra subrayada (.v2 .barra-pest).
+// Recursos (maqueta 1167 y 2815-2816): tres pestañas (Sistemas tiene su propia página, Cristian 13 nov) con la barra subrayada (.v2 .barra-pest).
 import { useState } from "react";
-import { FileText, KeyRound, LayoutGrid, LayoutTemplate, type LucideIcon } from "lucide-react";
+import { FileText, KeyRound, LayoutTemplate, type LucideIcon } from "lucide-react";
 import { Documentos } from "@/components/documentos/documentos";
 import { Claves } from "@/components/recursos/claves";
 import { Landings } from "@/components/recursos/landings";
-import { Sistemas } from "@/components/recursos/sistemas";
 import { Cabecera } from "@/components/ui";
 import { useColeccion } from "@/lib/datos/coleccion";
 import type { Documento } from "@/lib/tipos";
 
-type Pest = "landings" | "sistemas" | "claves" | "documentos";
+type Pest = "landings" | "claves" | "documentos";
 const REC: [Pest, string, LucideIcon][] = [
-  ["landings", "Landings", LayoutTemplate], ["sistemas", "Sistemas y accesos", LayoutGrid],
+  ["landings", "Landings", LayoutTemplate],
   ["claves", "Contraseñas", KeyRound], ["documentos", "Documentos", FileText],
 ];
 
@@ -41,7 +40,6 @@ export default function Pagina() {
         </div>
       </div>
       {pest === "landings" && <Landings />}
-      {pest === "sistemas" && <Sistemas />}
       {pest === "claves" && <Claves />}
       {pest === "documentos" && <DocumentosRecursos />}
     </div>

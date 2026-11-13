@@ -34,6 +34,7 @@ export const SECCIONES: Seccion[] = [
   ...(Object.entries(DEPARTAMENTOS) as [Departamento, (typeof DEPARTAMENTOS)[Departamento]][]).map(([d, x]) => ({
     k: "dep-" + d, n: x.nombre, i: x.icono, dept: d, g: "deps", ruta: "/departamento/" + d,
   })),
+  { k: "sistemas", n: "Sistemas", i: "layout-grid", g: "deps", ruta: "/sistemas" },
   { k: "chat", n: "Chat", i: "message-square", g: "equipo", ruta: "/chat" },
   { k: "dailys", n: "Dailys", i: "video", g: "equipo", ruta: "/dailys" },
   { k: "sops", n: "SOPs y procesos", i: "book-open", g: "equipo", ruta: "/sops" },

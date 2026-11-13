@@ -52,15 +52,19 @@ export function BarraLateral({ abierto, alCerrar }: { abierto: boolean; alCerrar
   return (
     <aside
       aria-label="Menú"
-      className={`vidrio tarjeta fixed left-0 top-0 z-[65] min-[821px]:z-auto m-3 flex h-[calc(100vh-24px)] w-64 shrink-0 flex-col rounded-[26px] px-3 py-[18px] transition-transform duration-300 min-[821px]:sticky min-[821px]:top-3 min-[821px]:translate-x-0 ${
+      className={`vidrio tarjeta fixed left-0 top-0 z-[65] min-[821px]:z-auto m-3 flex h-[calc(100vh-24px)] w-64 shrink-0 flex-col rounded-[26px] transition-transform duration-300 min-[821px]:sticky min-[821px]:top-3 min-[821px]:translate-x-0 ${
         abierto ? "translate-x-0" : "-translate-x-[110%]"
       }`}
     >
-      <div className="flex items-center gap-2.5 px-2 pb-3.5 pt-1">
-        <Image src="/marca/eternity.png" alt="" width={36} height={36} className="rounded-[9px]" />
-        <div><b>Eternity OS</b><div className="text-[13px] text-texto-3">Gestión del equipo</div></div>
+      {/* Medidas iguales al menú del dashboard de ventas (VENTAS/app/src/components/barra-lateral.tsx) */}
+      <div className="flex items-center gap-3 px-5 pb-5 pt-6">
+        <Image src="/marca/eternity.png" alt="" width={36} height={36} className="rounded-lg" />
+        <div className="leading-tight">
+          <div className="font-semibold tracking-tight">Eternity OS</div>
+          <div className="text-[11px] text-texto-3">Gestión del equipo</div>
+        </div>
       </div>
-      <nav className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+      <nav className="mt-1 min-h-0 flex-1 space-y-5 overflow-y-auto px-3">
         {GRUPOS.map(([g, nombre]) => {
           const items = SECCIONES.filter((s) => s.g === g && (!s.soloAdmin || yo.es_admin));
           const visible = !plegados[g];
@@ -70,7 +74,7 @@ export function BarraLateral({ abierto, alCerrar }: { abierto: boolean; alCerrar
                 <button
                   onClick={() => plegar(g)}
                   aria-expanded={visible}
-                  className="flex w-full items-center px-3 pb-1.5 pt-3.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-texto-3"
+                  className="titulo-seccion mb-1.5 flex w-full items-center px-3"
                 >
                   {nombre}<ChevronDown className={`ml-auto h-3.5 w-3.5 transition-transform duration-200 ${visible ? "" : "-rotate-90"}`} />
                 </button>
@@ -84,14 +88,14 @@ export function BarraLateral({ abierto, alCerrar }: { abierto: boolean; alCerrar
                     href={s.ruta}
                     onClick={alCerrar}
                     aria-current={act ? "page" : undefined}
-                    className={`mb-0.5 flex items-center gap-[11px] rounded-xl px-3 py-[9px] font-medium transition-all duration-150 ${
-                      act ? "bg-primario text-white shadow-[0_6px_18px_rgb(163_33_44/0.35)]" : "text-texto-2 hover:bg-panel-2 hover:text-texto"
+                    className={`mb-0.5 flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-all duration-200 ${
+                      act ? "bg-primario font-medium text-white shadow-[0_6px_18px_-8px_rgb(163_33_44/0.7)]" : "text-texto-2 hover:bg-panel-2 hover:text-texto"
                     }`}
                   >
                     <Icono nombre={s.i} className="h-[18px] w-[18px]" style={s.dept && !act ? { color: DEPARTAMENTOS[s.dept].color } : undefined} />
                     {s.n}
                     {c > 0 && (
-                      <span className={`ml-auto rounded-full px-[7px] py-px text-[11px] font-bold ${act ? "bg-white/20 text-white" : "bg-aviso-suave text-aviso"}`}>{c}</span>
+                      <span className={`ml-auto rounded-full px-1.5 text-[11px] font-semibold ${act ? "bg-white/20 text-white" : "bg-aviso-suave text-aviso"}`}>{c}</span>
                     )}
                   </Link>
                 );
@@ -100,17 +104,17 @@ export function BarraLateral({ abierto, alCerrar }: { abierto: boolean; alCerrar
           );
         })}
       </nav>
-      <div className="mt-2.5 flex items-center gap-1.5 rounded-2xl bg-panel-2 p-2.5">
-        <Avatar clave={yo.clave} tamano={38} />
-        <div className="min-w-0 flex-1">
-          <b className="block truncate">{yo.nombre}</b>
-          <div className="truncate text-[13px] text-texto-3">{yo.rol.split(" · ")[0]}</div>
+      <div className="mt-3 flex items-center gap-3 border-t border-borde px-5 py-4">
+        <Avatar clave={yo.clave} tamano={36} />
+        <div className="min-w-0 flex-1 leading-tight">
+          <div className="truncate text-sm font-medium">{yo.nombre}</div>
+          <div className="truncate text-[11px] text-texto-3">{yo.rol.split(" · ")[0]}</div>
         </div>
-        <Link href="/perfil" onClick={alCerrar} className="grid h-[30px] w-[30px] place-items-center rounded-[10px] hover:bg-panel-2" aria-label="Configurar mi perfil" title="Mi perfil">
+        <Link href="/perfil" onClick={alCerrar} className="rounded-md p-1.5 text-texto-3 hover:bg-panel-2 hover:text-texto" aria-label="Configurar mi perfil" title="Mi perfil">
           <Settings className="h-4 w-4" />
         </Link>
         <form action={salir}>
-          <button className="grid h-[30px] w-[30px] place-items-center rounded-[10px] hover:bg-panel-2" aria-label="Cerrar sesión" title="Cerrar sesión">
+          <button className="rounded-md p-1.5 text-texto-3 hover:bg-panel-2 hover:text-mal" aria-label="Cerrar sesión" title="Cerrar sesión">
             <LogOut className="h-4 w-4" />
           </button>
         </form>

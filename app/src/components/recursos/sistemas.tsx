@@ -7,7 +7,7 @@ import { CarpetasRecurso, FONDO_COLOR, botonMini } from "@/components/recursos/c
 import { FormSistema } from "@/components/recursos/formularios";
 import { Cabecera } from "@/components/ui";
 import { useColeccion } from "@/lib/datos/coleccion";
-import { urlSegura } from "@/lib/formato";
+import { cuenta, urlSegura } from "@/lib/formato";
 import type { Color, Elemento, Sistema } from "@/lib/tipos";
 
 export function Sistemas() {
@@ -16,7 +16,7 @@ export function Sistemas() {
   const xs = [...col.items].sort((a, b) => a.datos.n.localeCompare(b.datos.n, "es"));
   return (
     <>
-      <Cabecera titulo="Recursos" subtitulo={`${xs.length} herramientas que usamos`} />
+      <Cabecera titulo="Sistemas" subtitulo={`${cuenta(xs.length, "herramienta", "herramientas")} que usamos`} />
       <CarpetasRecurso pestana="sistemas" items={xs} clave={(x) => x.id} nombre="sistemas" vacio={col.cargando ? "Cargando…" : "Sin datos. Añade el primer sistema."}
         acciones={<button className="btn-primario" onClick={() => setForm("nuevo")}><Plus className="h-4 w-4" />Añadir sistema</button>}
         pintar={(lista, h) => (

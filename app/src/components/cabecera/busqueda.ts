@@ -46,7 +46,7 @@ export function elementos(f: Fuentes): Resultado[] {
     })),
     ...(f.dailys ?? []).map((y) => ({ g: "Dailys", id: y.id, n: `Daily del ${corto(y.datos.f)}`, sub: y.datos.resumen, i: "video", ruta: "/dailys" })),
     ...(f.landings ?? []).map((l) => ({ g: "Landings", id: l.id, n: l.datos.n, sub: l.datos.tag, i: "layout-template", ruta: "/recursos" })),
-    ...(f.sistemas ?? []).map((s) => ({ g: "Sistemas", id: s.id, n: s.datos.n, sub: s.datos.d, i: "layout-grid", ruta: "/recursos" })),
+    ...(f.sistemas ?? []).map((s) => ({ g: "Sistemas", id: s.id, n: s.datos.n, sub: s.datos.d, i: "layout-grid", ruta: "/sistemas" })),
   ];
 }
 
