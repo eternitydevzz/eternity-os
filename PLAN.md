@@ -453,7 +453,7 @@ Cada agente, además, sus propios archivos de `tests/`. El contador de mensajes 
 - Usa: `useTareas`, `useActividad`, `useColeccion<NotaPersonal>("nota_personal", { mio: true })`, `useColeccion<Foco>("foco", { mio: true })`, `notificar`, `<Modal>`.
 - Produce: `abrirTarea(id: string): void`, `nuevaTarea(pre?: Partial<Tarea>): void`, `mencionados(texto: string, perfiles): ClavePersona[]`, `siguienteId(d: Departamento, ids: string[]): string`.
 
-- [ ] **Paso 1: Test que falla.**
+- [x] **Paso 1: Test que falla.**
 
 ```ts
 test("mencionados saca las personas con @", () =>
@@ -465,13 +465,13 @@ test("siguienteId sigue la numeración del departamento", () => {
 });
 ```
 
-- [ ] **Paso 2:** `npm run test:unit` → FALLA con «Cannot find module».
-- [ ] **Paso 3: Escribir `menciones.ts`** con esas dos funciones. → tests en verde.
-- [ ] **Paso 4: Ficha** (maqueta 1370-1531): estado, prioridad, responsables, fecha, subárea, bloqueo, repetición, descripción, subtareas, adjuntos (enlace con `urlSegura` o archivo al cajón `archivos`), comentarios y actividad. Cada cambio llama a `cambiarTarea` con solo ese campo y a `registrar`. Un comentario con menciones llama a `notificar`. Cambiar responsables notifica a los nuevos; poner un bloqueo, a los responsables.
-- [ ] **Paso 5: Nueva tarea** (1533-1566) con `siguienteId`.
-- [ ] **Paso 6: Mis tareas** (1621-1670): tabla ordenable, foco del día y notas personales.
+- [x] **Paso 2:** `npm run test:unit` → FALLA con «Cannot find module».
+- [x] **Paso 3: Escribir `menciones.ts`** con esas dos funciones. → tests en verde.
+- [x] **Paso 4: Ficha** (maqueta 1370-1531): estado, prioridad, responsables, fecha, subárea, bloqueo, repetición, descripción, subtareas, adjuntos (enlace con `urlSegura` o archivo al cajón `archivos`), comentarios y actividad. Cada cambio llama a `cambiarTarea` con solo ese campo y a `registrar`. Un comentario con menciones llama a `notificar`. Cambiar responsables notifica a los nuevos; poner un bloqueo, a los responsables.
+- [x] **Paso 5: Nueva tarea** (1533-1566) con `siguienteId`.
+- [x] **Paso 6: Mis tareas** (1621-1670): tabla ordenable, foco del día y notas personales.
 - [ ] **Paso 7: Comprobar en el navegador** con dos cuentas: crear una tarea, subtarea, comentario «@José revisa» → a José le llega la notificación; la nota personal de Cristian no sale en la cuenta de José; en 375 px se cambia el estado desde la ficha.
-- [ ] **Paso 8:** `git add app && git commit -m "feat: ficha de tarea, nueva tarea y mis tareas"`
+- [x] **Paso 8:** `git add app && git commit -m "feat: ficha de tarea, nueva tarea y mis tareas"`
 
 ### Tarea B: Inicio, buscador, notificaciones y tema
 
