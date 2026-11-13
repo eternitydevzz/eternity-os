@@ -1,0 +1,305 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Check, ChevronLeft, ChevronRight, Clapperboard, MessageCircle, Plus, Smartphone, Trash2, type LucideIcon } from "lucide-react";
+import { Modal } from "@/components/modal";
+import { toast } from "@/components/toasts";
+import { TONOS } from "@/components/ui";
+import { Vacio } from "@/components/vacio";
+import type { useColeccion } from "@/lib/datos/coleccion";
+import { usePerfiles } from "@/lib/datos/perfiles";
+import { corto, isoDe } from "@/lib/formato";
+import type { CanalPieza, ClavePersona, Elemento, Lanzamiento, Pieza } from "@/lib/tipos";
+import { enRango, type Fase } from "./fases";
+
+// Calendario de piezas de un lanzamiento (maqueta 2045-2047, 2113-2183)
+export type Col<T> = ReturnType<typeof useColeccion<T>>;
+
+export const CANALES_L: Record<CanalPieza, { n: string; Ico: LucideIcon; tono: string; punto: string }> = {
+  historias: { n: "Historias", Ico: Smartphone, tono: TONOS.oro, punto: "bg-oro" },
+  reels: { n: "Reels", Ico: Clapperboard, tono: TONOS.morado, punto: "bg-morado" },
+  whatsapp: { n: "WhatsApp", Ico: MessageCircle, tono: TONOS.ok, punto: "bg-ok" },
+};
+export const EST_P = { idea: "Idea", preparada: "Preparada", publicada: "Publicada" } as const;
+export const ETIQUETA = "mb-1.5 mt-3.5 block text-[12.5px] font-semibold text-texto-2";
+export const ERROR = "mt-1.5 text-[12.5px] font-semibold text-mal";
+const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const BT_CAL = "inline-flex min-h-7 items-center gap-[5px] rounded-lg border px-[9px] py-[5px] text-xs font-semibold [&_svg]:h-[13px] [&_svg]:w-[13px]";
+const p2 = (n: number) => String(n).padStart(2, "0");
+const porHora = (a: Elemento<Pieza>, b: Elemento<Pieza>) => (a.datos.hora || "").localeCompare(b.datos.hora || "");
+const fallo = (texto = "No se pudo guardar. Revisa la conexión.") => toast(texto, { tipo: "error" });
+
+export type AbrirPieza = (id: string | null, pre?: Partial<Pieza>) => void;
+
+function BotonPieza({ z, grande, alAbrir, alArrastrar }: { z: Elemento<Pieza>; grande?: boolean; alAbrir: AbrirPieza; alArrastrar: (id: string | null) => void }) {
+  const { perfiles } = usePerfiles();
+  const { canal, t, est, q, hora } = z.datos;
+  const c = CANALES_L[canal];
+  const I = est === "publicada" ? Check : c.Ico;
+  return (
+    <button
+      type="button"
+      draggable
+      onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", z.id); alArrastrar(z.id); e.currentTarget.classList.add("opacity-40"); }}
+      onDragEnd={(e) => { alArrastrar(null); e.currentTarget.classList.remove("opacity-40"); }}
+      onClick={(e) => { e.stopPropagation(); alAbrir(z.id); }}
+      title={`${c.n}: ${t}${est ? " · " + EST_P[est] : ""}${q ? " · " + (perfiles[q]?.nombre ?? "") : ""}`}
+      className={`mt-1 block w-full rounded-[7px] text-left font-semibold ${c.tono} ${grande ? "whitespace-normal px-2.5 py-2 text-[13px]" : "truncate px-[7px] py-1 text-[11.5px]"}`}
+    >
+      <I className="mr-[3px] inline h-[11px] w-[11px] align-[-1.5px]" aria-hidden="true" />{hora ? `${hora} · ` : ""}{t}
+    </button>
+  );
+}
+
+type Nueva = { f: string; canal: CanalPieza; txt: string; hora: string };
+
+// fijo = un solo canal (pestañas Historias, Reels, WhatsApp); sin fijo = los tres con filtro. Son los mismos datos
+export function CalendarioLanz({ L, piezas, col, fijo, fase, alAbrir }: {
+  L: Elemento<Lanzamiento>; piezas: Elemento<Pieza>[]; col: Col<Pieza>; fijo?: CanalPieza; fase: Fase | null; alAbrir: AbrirPieza;
+}) {
+  const base = fase ? (fase[1] ?? fase[2]) : L.datos.ini;
+  const [mes, setMes] = useState({ y: +base.slice(0, 4), m: +base.slice(5, 7) - 1 });
+  const [filtro, setFiltro] = useState<Record<CanalPieza, boolean>>({ historias: true, reels: true, whatsapp: true });
+  const [nueva, setNueva] = useState<Nueva | null>(null);
+  const [arrastrada, setArrastrada] = useState<string | null>(null);
+  const [sobre, setSobre] = useState<string | null>(null);
+
+  const { y, m } = mes;
+  const hueco = (new Date(y, m, 1).getDay() + 6) % 7, diasMes = new Date(y, m + 1, 0).getDate(), hoy = isoDe(new Date());
+  const nombreMes = new Date(y, m, 1).toLocaleDateString("es-ES", { month: "long" });
+  const visibles = piezas.filter((z) => (fijo ? z.datos.canal === fijo : filtro[z.datos.canal]) && (!fase || enRango(fase, z.datos.f))).sort(porHora);
+  const enLanz = (iso: string) => (fase ? enRango(fase, iso) : iso >= L.datos.ini && iso <= L.datos.fin);
+
+  const abrirRapida = (iso: string, canal?: CanalPieza) => setNueva((v) => {
+    const mismo = v?.f === iso;
+    return { f: iso, canal: fijo ?? canal ?? (mismo ? v.canal : "historias"), txt: mismo ? v.txt : "", hora: mismo ? v.hora : "" };
+  });
+
+  async function crearRapida() {
+    const t = nueva?.txt.trim();
+    if (!nueva || !t) return document.getElementById("pz-in")?.focus();
+    const datos: Pieza = { l: L.id, canal: fijo ?? nueva.canal, f: nueva.f, hora: nueva.hora, t, q: "", est: "", copy: "" };
+    setNueva(null);
+    try {
+      const z = await col.crear(datos);
+      toast(`${CANALES_L[datos.canal].n}: «${t}» · ${corto(datos.f)}`, { deshacer: () => void col.borrar(z.id).catch(() => fallo("No se pudo deshacer.")) });
+    } catch { fallo(); }
+  }
+
+  async function mover(id: string, f: string) {
+    const z = piezas.find((x) => x.id === id);
+    if (!z || z.datos.f === f) return;
+    const antes = z.datos.f;
+    try {
+      await col.cambiar(id, { f });
+      toast(`«${z.datos.t}» pasa al ${corto(f)}`, { deshacer: () => void col.cambiar(id, { f: antes }).catch(() => fallo("No se pudo deshacer.")) });
+    } catch { fallo("No se pudo mover la pieza. Revisa la conexión."); }
+  }
+
+  const teclas = (e: React.KeyboardEvent) => {
+    e.stopPropagation();
+    if (e.key === "Enter") void crearRapida();
+    if (e.key === "Escape") setNueva(null);
+  };
+
+  const creador = (i: number) => nueva && (
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className={`ventana absolute z-[6] w-[252px] cursor-default rounded-[14px] border border-borde-fuerte bg-panel p-2.5 shadow-[var(--sombra)] backdrop-blur-[20px] ${i % 7 >= 5 ? "right-1" : "left-1"} ${i >= 28 ? "bottom-1" : "top-8"}`}
+    >
+      <input id="pz-in" className="campo px-2.5 py-2 text-[13px]" autoFocus autoComplete="off" placeholder="Escribe y pulsa Enter" aria-label="Título de la pieza"
+        value={nueva.txt} onChange={(e) => setNueva({ ...nueva, txt: e.target.value })} onKeyDown={teclas} />
+      {!fijo && (
+        <div className="mt-2 flex flex-wrap gap-[5px]" role="group" aria-label="Canal">
+          {(Object.keys(CANALES_L) as CanalPieza[]).map((k) => {
+            const { n, Ico } = CANALES_L[k];
+            const on = nueva.canal === k;
+            return <button key={k} type="button" aria-pressed={on} onClick={() => setNueva({ ...nueva, canal: k })}
+              className={`${BT_CAL} ${on ? "border-primario bg-primario-suave text-primario" : "border-borde text-texto-2"}`}><Ico />{n}</button>;
+          })}
+        </div>
+      )}
+      <div className="mt-2 flex items-center gap-2">
+        <label className="text-[12.5px] text-texto-3" htmlFor="pz-hora">Hora</label>
+        <input type="time" id="pz-hora" className="campo w-auto px-2.5 py-2 text-[13px]" value={nueva.hora} onChange={(e) => setNueva({ ...nueva, hora: e.target.value })} onKeyDown={teclas} />
+      </div>
+      <div className="mt-2 flex items-center gap-1.5">
+        <span className="text-[11.5px] text-texto-3">Enter guarda · Esc cierra</span>
+        <button type="button" className={`${BT_CAL} ml-auto border-borde text-texto-2`} onClick={() => setNueva(null)}>Cerrar</button>
+        <button type="button" className={`${BT_CAL} border-primario bg-primario-suave text-primario`} onClick={() => void crearRapida()}>Guardar</button>
+      </div>
+    </div>
+  );
+
+  const celdas = [];
+  for (let i = 0; i < 42; i++) {
+    const n = i - hueco + 1, dentro = n >= 1 && n <= diasMes, iso = `${y}-${p2(m + 1)}-${p2(n)}`;
+    if (!dentro && i >= 35) break;
+    if (!dentro) { celdas.push(<div key={i} className="min-h-[108px] rounded-[14px] border border-borde bg-panel-2 p-2 opacity-35" />); continue; }
+    const esHoy = iso === hoy, encima = sobre === iso;
+    celdas.push(
+      <div
+        key={i}
+        data-fecha={iso}
+        onClick={() => abrirRapida(iso)}
+        onDragOver={(e) => { if (!arrastrada) return; e.preventDefault(); setSobre(iso); }}
+        onDragLeave={() => setSobre((s) => (s === iso ? null : s))}
+        onDrop={(e) => { if (!arrastrada) return; e.preventDefault(); setSobre(null); void mover(arrastrada, iso); setArrastrada(null); }}
+        className={`group relative min-h-[108px] cursor-pointer rounded-[14px] border p-2 hover:border-borde-fuerte ${encima || esHoy ? "border-primario" : "border-borde"} ${encima ? "bg-primario-suave" : enLanz(iso) ? "bg-oro-suave" : "bg-panel-2"} ${esHoy ? "shadow-[inset_0_0_0_1px_var(--primario)]" : ""}`}
+      >
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs font-bold text-texto-2">{n}</span>
+          {esHoy && <span className={`chip ${TONOS.primario}`}>Hoy</span>}
+          <button type="button" aria-label={`Añadir una pieza el ${n} de ${nombreMes}`} onClick={(e) => { e.stopPropagation(); abrirRapida(iso); }}
+            className="ml-auto grid h-[22px] w-[22px] place-items-center rounded-[7px] text-texto-2 opacity-0 transition-opacity hover:bg-panel hover:text-primario focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+        {visibles.filter((z) => z.datos.f === iso).map((z) => <BotonPieza key={z.id} z={z} alAbrir={alAbrir} alArrastrar={setArrastrada} />)}
+        {nueva?.f === iso && creador(i)}
+      </div>,
+    );
+  }
+
+  const mesIso = `${y}-${p2(m + 1)}`;
+  const delMes = visibles.filter((z) => z.datos.f.startsWith(mesIso));
+  const dias = [...new Set(delMes.map((z) => z.datos.f))].sort();
+  const irMes = (k: number) => { const d = new Date(y, m + k, 1); setNueva(null); setMes({ y: d.getFullYear(), m: d.getMonth() }); };
+  const anadir = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    alAbrir(null, { t: String(f.get("t")).trim(), f: String(f.get("f")) || L.datos.ini, canal: fijo ?? "historias" });
+  };
+
+  return (
+    <>
+      {!fijo && (
+        <div className="mb-3.5 flex flex-wrap gap-2" role="group" aria-label="Qué canales se ven">
+          {(Object.keys(CANALES_L) as CanalPieza[]).map((k) => {
+            const { n, Ico, punto } = CANALES_L[k];
+            const on = filtro[k];
+            return (
+              <button key={k} type="button" aria-pressed={on} onClick={() => setFiltro({ ...filtro, [k]: !on })}
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold ${on ? "border-borde-fuerte bg-panel-2 text-texto" : "border-borde text-texto-3"}`}>
+                <i className={`block h-[9px] w-[9px] shrink-0 rounded-full ${punto} ${on ? "" : "opacity-35"}`} />
+                <Ico className="h-3.5 w-3.5" aria-hidden="true" />{n}
+                <span className="text-texto-3">{piezas.filter((z) => z.datos.canal === k).length}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div className="tarjeta p-4 sm:p-5">
+        <div className="mb-3.5 flex flex-wrap items-center">
+          <button type="button" className="grid h-9 w-9 place-items-center rounded-xl text-texto-2 hover:bg-panel-2" aria-label="Mes anterior" onClick={() => irMes(-1)}><ChevronLeft className="h-[18px] w-[18px]" /></button>
+          <b className="min-w-40 text-center text-[17px]">{nombreMes[0].toUpperCase() + nombreMes.slice(1)} {y}</b>
+          <button type="button" className="grid h-9 w-9 place-items-center rounded-xl text-texto-2 hover:bg-panel-2" aria-label="Mes siguiente" onClick={() => irMes(1)}><ChevronRight className="h-[18px] w-[18px]" /></button>
+          <span className="ml-auto text-[12.5px] text-texto-3">
+            Clic en un día para añadir · arrastra para cambiar de día · {fase ? `resaltada la fase «${fase[0]}»` : "los días del lanzamiento van resaltados"}
+          </span>
+        </div>
+        <div className="overflow-x-auto max-[820px]:hidden">
+          <div className="grid min-w-[720px] grid-cols-[repeat(7,minmax(100px,1fr))] gap-1.5">
+            {DIAS.map((d) => <div key={d} className="px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-texto-3">{d}</div>)}
+            {celdas}
+          </div>
+        </div>
+        <div className="hidden max-[820px]:block">
+          <form className="mb-2 flex flex-wrap gap-2" onSubmit={anadir}>
+            <input className="campo basis-full" name="t" placeholder="Añadir pieza…" aria-label="Título" />
+            <input type="date" className="campo min-w-0 flex-1" name="f" defaultValue={L.datos.ini} aria-label="Día" />
+            <button className="btn-primario px-3 py-1.5 text-[12.5px]"><Plus className="h-4 w-4" />Añadir</button>
+          </form>
+          {dias.length ? dias.map((f) => (
+            <div key={f} className="border-b border-borde py-3">
+              <b>{corto(f)}</b>
+              {delMes.filter((z) => z.datos.f === f).map((z) => <BotonPieza key={z.id} z={z} grande alAbrir={alAbrir} alArrastrar={() => {}} />)}
+            </div>
+          )) : <Vacio icono="calendar" texto="No hay piezas en este mes" />}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// Ventana de una pieza: nueva o para cambiarla (maqueta 2084-2104)
+export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzamiento>; col: Col<Pieza>; id: string | null; pre?: Partial<Pieza>; onCerrar: () => void }) {
+  const { perfiles } = usePerfiles();
+  const actual = id ? col.items.find((x) => x.id === id) : undefined;
+  const [z, setZ] = useState<Pieza>(() => actual?.datos ?? { l: L.id, canal: "historias", f: isoDe(new Date()), hora: "", t: "", q: "", est: "", copy: "", ...pre });
+  const [error, setError] = useState(false);
+  const cambia = (c: Partial<Pieza>) => setZ((v) => ({ ...v, ...c }));
+
+  async function guardar(e: FormEvent) {
+    e.preventDefault();
+    const t = z.t.trim();
+    if (!t) { setError(true); return document.getElementById("z-t")?.focus(); }
+    const datos: Pieza = { ...z, t, copy: z.copy.trim() };
+    onCerrar();
+    try {
+      if (actual) {
+        // Solo lo que cambia: si otro toca otro campo a la vez, no se pisa
+        const cambios = Object.fromEntries(Object.entries(datos).filter(([k, v]) => actual.datos[k as keyof Pieza] !== v)) as Partial<Pieza>;
+        if (Object.keys(cambios).length) await col.cambiar(actual.id, cambios);
+        toast("Guardado");
+      } else {
+        await col.crear(datos);
+        toast(`${CANALES_L[datos.canal].n}: «${t}» añadida`);
+      }
+    } catch { fallo(); }
+  }
+
+  async function quitar() {
+    if (!actual) return;
+    onCerrar();
+    try {
+      await col.borrar(actual.id);
+      toast(`«${actual.datos.t}» quitada del calendario`, { deshacer: () => void col.crear(actual.datos).catch(() => fallo("No se pudo deshacer.")) });
+    } catch { fallo("No se pudo quitar. Revisa la conexión."); }
+  }
+
+  return (
+    <Modal titulo={id ? "Pieza del calendario" : "Nueva pieza"} onCerrar={onCerrar}>
+      <form noValidate onSubmit={guardar}>
+        <label className={ETIQUETA} htmlFor="z-t">Título *</label>
+        <input className="campo" id="z-t" autoFocus value={z.t} onChange={(e) => cambia({ t: e.target.value })} placeholder="Por ejemplo: Recordatorio de la clase" />
+        {error && <div className={ERROR} role="alert">Escribe un título.</div>}
+        <div className="grid grid-cols-2 gap-3 max-[820px]:grid-cols-1">
+          <div>
+            <label className={ETIQUETA} htmlFor="z-c">Canal</label>
+            <select className="campo" id="z-c" value={z.canal} onChange={(e) => cambia({ canal: e.target.value as CanalPieza })}>
+              {(Object.keys(CANALES_L) as CanalPieza[]).map((k) => <option key={k} value={k}>{CANALES_L[k].n}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className={ETIQUETA} htmlFor="z-f">Día *</label>
+            <input type="date" className="campo" id="z-f" value={z.f} onChange={(e) => e.target.value && cambia({ f: e.target.value })} />
+          </div>
+          <div>
+            <label className={ETIQUETA} htmlFor="z-h">Hora (opcional)</label>
+            <input type="time" className="campo" id="z-h" value={z.hora} onChange={(e) => cambia({ hora: e.target.value })} />
+          </div>
+          <div>
+            <label className={ETIQUETA} htmlFor="z-q">Responsable (opcional)</label>
+            <select className="campo" id="z-q" value={z.q} onChange={(e) => cambia({ q: e.target.value as ClavePersona | "" })}>
+              <option value="">Sin asignar</option>
+              {(Object.keys(perfiles) as ClavePersona[]).map((k) => <option key={k} value={k}>{perfiles[k].nombre}</option>)}
+            </select>
+          </div>
+        </div>
+        <label className={ETIQUETA} htmlFor="z-e">Estado (opcional)</label>
+        <select className="campo" id="z-e" value={z.est} onChange={(e) => cambia({ est: e.target.value as Pieza["est"] })}>
+          <option value="">Sin estado</option>
+          {(Object.keys(EST_P) as (keyof typeof EST_P)[]).map((k) => <option key={k} value={k}>{EST_P[k]}</option>)}
+        </select>
+        <label className={ETIQUETA} htmlFor="z-copy">Texto o copy (opcional)</label>
+        <textarea className="campo" id="z-copy" rows={4} value={z.copy} onChange={(e) => cambia({ copy: e.target.value })} placeholder="El mensaje, el guion o la idea" />
+        <div className="mt-5 flex flex-wrap gap-2">
+          {actual && <button type="button" className="btn-secundario" onClick={() => void quitar()}><Trash2 className="h-4 w-4" />Quitar</button>}
+          <button type="button" className="btn-secundario ml-auto" onClick={onCerrar}>Cancelar</button>
+          <button className="btn-primario" type="submit">Guardar</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

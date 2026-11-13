@@ -535,7 +535,7 @@ test("los favoritos van primero y luego por nombre", () => {
 - Usa: `useColeccion` (`lanzamiento`, `pieza`, `check_lanzamiento`), `useTareas`, `<Tablero>`, `isoDe`.
 - Produce: `fasesDe(ini: string, fin: string): [nombre: string, desde: string | null, hasta: string][]`.
 
-- [ ] **Paso 1: Test que falla** (valores de la maqueta con Black Friday, 24-27 nov).
+- [x] **Paso 1: Test que falla** (valores de la maqueta con Black Friday, 24-27 nov).
 
 ```ts
 test("las 4 fases de un lanzamiento del 24 al 27 nov", () =>
@@ -547,10 +547,10 @@ test("las 4 fases de un lanzamiento del 24 al 27 nov", () =>
   ]));
 ```
 
-- [ ] **Paso 2:** FALLA. **Paso 3:** escribir `fases.ts` (maqueta 2058-2062). → verde.
-- [ ] **Paso 4: Las 7 pestañas** (2045-2229): selector con crear, editar y borrar; Resumen; Calendario con las piezas de los 3 canales y arrastrar de día; Historias, Reels y WhatsApp; Checklist por día; Tareas del lanzamiento.
-- [ ] **Paso 5: Comprobar:** crear «Black Friday» del 24 al 27 nov, añadir una pieza de historias y moverla de día, marcar un punto del checklist; lo ve la otra cuenta.
-- [ ] **Paso 6:** `git commit -m "feat: lanzamientos"`
+- [x] **Paso 2:** FALLA. **Paso 3:** escribir `fases.ts` (maqueta 2058-2062). → verde.
+- [x] **Paso 4: Las 7 pestañas** (2045-2229): selector con crear, editar y borrar; Resumen; Calendario con las piezas de los 3 canales y arrastrar de día; Historias, Reels y WhatsApp; Checklist por día; Tareas del lanzamiento.
+- [x] **Paso 5: Comprobar:** (sin navegador: queda como lista en el informe del agente D, la hace el coordinador en la Tarea 11) crear «Black Friday» del 24 al 27 nov, añadir una pieza de historias y moverla de día, marcar un punto del checklist; lo ve la otra cuenta.
+- [x] **Paso 6:** `git commit -m "feat: lanzamientos"`
 
 ### Tarea E: Recursos y contraseñas cifradas
 
