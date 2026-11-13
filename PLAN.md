@@ -661,7 +661,7 @@ test("la hora de un día suelto manda sobre la fija", () => {
 - Usa: `soloAdmin`, `sesion`, `cifrar`, `descifrar`, cliente `admin`, `useMetricas`, `useColeccion` (`aviso`, `cabecera_metricas`, `meta_semana`), `usePerfiles`, `useTareas`.
 - Produce: todo `contracts/servidor-y-conexiones.md` menos las contraseñas guardadas; `<MetricasDepartamento d />` y `<BandaMetricas d />` (los monta el agente C); `diferencia(actual: number | null, anterior: number | null, sentido): { pct: number; bueno: boolean | null } | null`; `filasDeFunnel(dia: string, f: Funnel): Fila[]`.
 
-- [ ] **Paso 1: Comprobar el MCP desde la terminal, antes de escribir nada.** Con el token real (lo pone Cristian en la variable `T`; no se escribe en el chat):
+- [x] **Paso 1: Comprobar el MCP desde la terminal, antes de escribir nada.** Con el token real (lo pone Cristian en la variable `T`; no se escribe en el chat):
 
 ```bash
 curl -s https://dashboard.eternity.llc/api/mcp -H "Authorization: $T" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"funnel","arguments":{"proyecto":"Maestria","periodo":"rango","desde":"2026-11-09","hasta":"2026-11-12"}}}'
@@ -669,7 +669,9 @@ curl -s https://dashboard.eternity.llc/api/mcp -H "Authorization: $T" -H "Conten
 
 Esperado: un JSON con `"llamadas"`. Si pide iniciar sesión antes (`initialize`) o da 401, **parar y avisar a Cristian**; las métricas de Ventas quedan «a mano» hasta resolverlo.
 
-- [ ] **Paso 2: Tests que fallan.**
+> **Hecho (agente H, 13 nov 2026):** 401 «No autorizado», también con `Bearer `. El archivo `dash-token.txt` no tiene el token: tiene el comando `pbpaste > … && chmod 600 …`. Ventas queda «a mano» hasta que Cristian guarde el token de verdad.
+
+- [x] **Paso 2: Tests que fallan.**
 
 ```ts
 test("filasDeFunnel pasa los campos a claves de métrica", () =>
@@ -698,14 +700,14 @@ test("cambiar la contraseña con la actual mal da error", async () =>
   expect(await cambiarContrasena("mala", "NuevaClave2026")).toEqual({ ok: false, error: "La contraseña actual no es correcta" }));
 ```
 
-- [ ] **Paso 3:** FALLAN. **Paso 4:** escribir `conexiones/`, `metricas.ts` y las acciones con las firmas del contrato. → verde.
-- [ ] **Paso 5: Meta.** Buscar en la documentación oficial de Windsor.ai y de la API de Marketing de Meta los campos de gasto, leads y ThruPlays por día; escribir los dos conectores; probarlos con la clave real cuando Cristian la pegue. Lo que no se pueda probar con clave real se entrega marcado «sin probar» en el informe.
-- [ ] **Paso 6: Administración** (2230-2241, 2619-2695): Personas, Mensajes al entrar (editar y «Ver cómo queda»), Conexiones (4 tarjetas: Dashboard, Meta con sus dos vías, Claude, ChatGPT; sin el texto «simulado»), Métricas (elegir los 4 números y las 3 metas, y **«Apuntar a mano»**: métrica, día y valor) y un botón «Actualizar ahora».
-- [ ] **Paso 7: Métricas de departamento** (1850-2043): banda de 4 números con su diferencia y su chispa, pestaña Métricas con áreas, gráfico, tabla y metas. Todo desde `useMetricas`. Sin dato: «Sin datos». Los desgloses inventados de la maqueta (1878-1882) **no se hacen**: no hay de dónde sacarlos.
-- [ ] **Paso 8: Mi perfil** (2697-2752): nombre, foto (al cajón `archivos`) y cambiar contraseña.
-- [ ] **Paso 9: Tarea diaria** y `vercel.json` según el contrato.
-- [ ] **Paso 10: Comprobar** el punto 5 de `quickstart.md` y que José no ve Administración.
-- [ ] **Paso 11:** `git commit -m "feat: administración, perfil, conexiones y métricas"`
+- [x] **Paso 3:** FALLAN. **Paso 4:** escribir `conexiones/`, `metricas.ts` y las acciones con las firmas del contrato. → verde.
+- [x] **Paso 5: Meta.** Buscar en la documentación oficial de Windsor.ai y de la API de Marketing de Meta los campos de gasto, leads y ThruPlays por día; escribir los dos conectores; probarlos con la clave real cuando Cristian la pegue. Lo que no se pueda probar con clave real se entrega marcado «sin probar» en el informe. **Hecho sin clave real: los dos conectores de Meta están sin probar.**
+- [x] **Paso 6: Administración** (2230-2241, 2619-2695): Personas, Mensajes al entrar (editar y «Ver cómo queda»), Conexiones (4 tarjetas: Dashboard, Meta con sus dos vías, Claude, ChatGPT; sin el texto «simulado»), Métricas (elegir los 4 números y las 3 metas, y **«Apuntar a mano»**: métrica, día y valor) y un botón «Actualizar ahora».
+- [x] **Paso 7: Métricas de departamento** (1850-2043): banda de 4 números con su diferencia y su chispa, pestaña Métricas con áreas, gráfico, tabla y metas. Todo desde `useMetricas`. Sin dato: «Sin datos». Los desgloses inventados de la maqueta (1878-1882) **no se hacen**: no hay de dónde sacarlos.
+- [x] **Paso 8: Mi perfil** (2697-2752): nombre, foto (al cajón `archivos`) y cambiar contraseña.
+- [x] **Paso 9: Tarea diaria** y `vercel.json` según el contrato.
+- [ ] **Paso 10 (lo hace el coordinador en la Tarea 11): Comprobar** el punto 5 de `quickstart.md` y que José no ve Administración.
+- [x] **Paso 11:** `git commit -m "feat: administración, perfil, conexiones y métricas"`
 
 ---
 
