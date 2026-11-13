@@ -58,17 +58,14 @@ const TAREAS = [
     repeticion: id === "M3" ? "cada semana" : id === "M5" ? "cada día" : "" };
 });
 
-// Los 12 sistemas, solo nombre y descripción (maqueta 855-868)
+// Los sistemas que usa Eternity (Cristian, 13 nov 2026). Acceso para los 3.
 const SISTEMAS = [
-  ["GoHighLevel", "CRM, calendarios y workflows"], ["Dashboard Eternity", "Ventas, leads, callers y closers"], ["Vercel Eternity", "Webs y apps de la empresa"],
-  ["Stripe", "Cobros y links de pago"], ["Zernio", "Publicar y automatizar redes"], ["Supabase", "Base de datos de las apps"], ["Meta Ads", "Anuncios y campañas"],
-  ["Academia", "Formación y accesos de alumnos"], ["ManyChat", "Respuestas automáticas"], ["Claude", "IA, skills y agentes"],
-  ["Loom", "Vídeos tutoriales del equipo"], ["WhatsApp Business", "Comunidad y difusión"],
-].map(([n, d]) => ({ n, d, c: "", q: [], url: "" }));
+  ["Dashboard de Ventas", "Ventas y leads", "https://dashboard.eternity.llc/"],
+  ["Academy", "Formación de alumnos", "https://academy.codigomaestria.com/inicio"],
+].map(([n, d, url]) => ({ n, d, c: "", q: ["C", "J", "T"], url }));
 
 // Autocomprobación (maqueta 2938: tiene que haber 51 tareas, cada una en una subárea de su departamento)
 if (TAREAS.length !== 51 || new Set(TAREAS.map((t) => t.id)).size !== 51) throw new Error("Tienen que ser 51 tareas distintas");
-if (SISTEMAS.length !== 12) throw new Error("Tienen que ser 12 sistemas");
 
 function falla(que, error) {
   if (error) { console.error(`Error en ${que}: ${error.message}`); process.exit(1); }

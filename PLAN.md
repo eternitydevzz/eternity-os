@@ -878,6 +878,7 @@ Informes de los 8 agentes:
 | Pruebas con sesión | Sin proyecto de test: Cristian entra con su perfil en el navegador integrado y Claude trabaja con esa sesión |
 | Firma de commits | Ninguna |
 | Node | 25 en el Mac; 24 en Vercel y GitHub |
+| Sistemas | Solo los que dice Cristian (13 nov): Dashboard de Ventas y Academy, con enlace y acceso para los 3. Los 12 de la maqueta se borraron |
 | Agentes | 2 tandas de 4, `node_modules` compartido, sin `npm run dev` en los agentes (Mac de 8 GB) |
 
 ## Mis criterios (puedes cambiarlos)

@@ -9,10 +9,10 @@ import type { Departamento, Sistema } from "@/lib/tipos";
 
 // Herramientas del departamento (maqueta 843, 1825-1827, 2829-2832): los sistemas guardados que usa cada uno.
 const HERRAMIENTAS: Record<Departamento, string[]> = {
-  mk: ["Meta Ads", "Zernio", "ManyChat", "WhatsApp Business", "Claude"],
-  ve: ["GoHighLevel", "Dashboard Eternity", "Stripe", "Loom"],
-  de: ["Vercel Eternity", "Supabase", "Claude", "Dashboard Eternity"],
-  fu: ["Academia", "Stripe", "Loom", "WhatsApp Business"],
+  mk: [],
+  ve: ["Dashboard de Ventas"],
+  de: ["Dashboard de Ventas"],
+  fu: ["Academy"],
 };
 
 export function Herramientas({ d }: { d: Departamento }) {
