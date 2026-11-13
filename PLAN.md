@@ -352,7 +352,7 @@ git add app .github && git commit -m "feat: armazón, base de datos y código co
 - Usa: `useTareas`, `usePerfiles`, `sesion`, `constantes`, `formato` (Tarea 1).
 - Produce: `<Tablero tareas alAbrir />`, `<TarjetaTarea tarea />`, `<Avatar />`, `<Pila />`, `<ChipDepartamento />`, `<ChipPrioridad />`, `<Modal />`, `<Portal />`, `toast()`, `<BarraLateral />`, los huecos del paso 5b, y `entrar(clave: ClavePersona, contrasena: string): Promise<Resultado<null>>`.
 
-- [ ] **Paso 1: Test que falla** (`tablero.test.ts`).
+- [x] **Paso 1: Test que falla** (`tablero.test.ts`).
 
 ```ts
 import { columnas, ordenFoco } from "@/components/tablero";
@@ -370,27 +370,27 @@ test("orden de foco: sin bloqueo antes, en curso antes, prioridad alta antes", (
 });
 ```
 
-- [ ] **Paso 2: Ver que falla.** `npm run test:unit` → FALLA con «Cannot find module '@/components/tablero'».
+- [x] **Paso 2: Ver que falla.** `npm run test:unit` → FALLA con «Cannot find module '@/components/tablero'».
 
-- [ ] **Paso 3: Login** como en la maqueta (692-716, 1112-1149): pantalla de carga, 3 perfiles, contraseña, «Entrar». `entrar` busca el email del perfil elegido y llama a `signInWithPassword`; si falla devuelve «Contraseña incorrecta». Sin el texto «Maqueta: vale cualquier contraseña».
+- [x] **Paso 3: Login** como en la maqueta (692-716, 1112-1149): pantalla de carga, 3 perfiles, contraseña, «Entrar». `entrar` busca el email del perfil elegido y llama a `signInWithPassword`; si falla devuelve «Contraseña incorrecta». Sin el texto «Maqueta: vale cualquier contraseña».
 
-- [ ] **Paso 4: Armazón** (718-741, 1151-1213): barra lateral con grupos plegables y contadores reales, cabecera con buscador, tema y campana (los tres como botones sin función todavía; los rellena el agente B), menú móvil. Administración solo si `yo.es_admin`.
+- [x] **Paso 4: Armazón** (718-741, 1151-1213): barra lateral con grupos plegables y contadores reales, cabecera con buscador, tema y campana (los tres como botones sin función todavía; los rellena el agente B), menú móvil. Administración solo si `yo.es_admin`.
 
-- [ ] **Paso 5: Tablero** (1331-1368): 3 columnas, tarjeta de tarea, arrastrar y soltar que llama a `cambiarTarea(id, { estado })`, y `columnas` y `ordenFoco` como funciones exportadas.
+- [x] **Paso 5: Tablero** (1331-1368): 3 columnas, tarjeta de tarea, arrastrar y soltar que llama a `cambiarTarea(id, { estado })`, y `columnas` y `ordenFoco` como funciones exportadas.
 
-- [ ] **Paso 5b: Crear los huecos** y montarlos. Así ningún agente de la tanda paralela crea un archivo que otro también necesita.
+- [x] **Paso 5b: Crear los huecos** y montarlos. Así ningún agente de la tanda paralela crea un archivo que otro también necesita.
 
 | Archivo (hueco) | Firma | Dónde queda montado | Lo rellena |
 |---|---|---|---|
-| `components/tareas/ficha.tsx` | `abrirTarea(id: string): void` | Tablero y tarjeta de tarea | A |
-| `components/tareas/nueva.tsx` | `nuevaTarea(pre?: Partial<Tarea>): void` | — | A |
+| `components/tareas/ficha.tsx` | `abrirTarea(id: string): void` y `<FichaTarea />` (donde se dibuja la ficha) | `abrirTarea` en el tablero y la tarjeta; `<FichaTarea />` en `(panel)/layout.tsx` | A |
+| `components/tareas/nueva.tsx` | `nuevaTarea(pre?: Partial<Tarea>): void` y `<VentanaNuevaTarea />` | `nuevaTarea` en el tablero vacío; `<VentanaNuevaTarea />` en `(panel)/layout.tsx` | A |
 | `components/tareas/menciones.ts` | `mencionados(texto, perfiles): ClavePersona[]` (devuelve `[]`) | — | A |
 | `components/cabecera/buscador.tsx`, `notificaciones.tsx`, `tema.tsx` | `<Buscador />`, `<Notificaciones />`, `<Tema />` | Cabecera del armazón | B |
 | `components/avisos-entrada.tsx` | `<AvisosEntrada />` | `(panel)/layout.tsx` | C |
 | `components/documentos/documentos.tsx` | `<Documentos d />` | — | C |
 | `components/metricas/departamento.tsx`, `banda.tsx` | `<MetricasDepartamento d />`, `<BandaMetricas d />` | `departamento/[d]/page.tsx` | H |
 
-- [ ] **Paso 6: Ver que pasan** los tests y que compila.
+- [x] **Paso 6: Ver que pasan** los tests y que compila.
 
 ```bash
 npm run test:unit && npm run build

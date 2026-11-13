@@ -66,22 +66,32 @@ function crear(o: Opciones): Almacen {
 
   const abrir = () => {
     const supabase = navegador();
-    const canal = supabase
-      .channel(`vivo:${idDe(o)}:${Math.random().toString(36).slice(2)}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: o.tabla, ...(o.filtro ? { filter: `${o.filtro.columna}=eq.${o.filtro.valor}` } : {}) },
-        alCambiar,
-      )
-      .subscribe((estado) => {
-        // Al (re)conectar se piden los datos: así no se pierde nada de lo que pasó mientras estaba cortado
-        if (estado === "SUBSCRIBED") void a.recargar();
-      });
+    let canal: ReturnType<typeof supabase.channel> | null = null;
+    let cerrado = false;
+    void (async () => {
+      // La conexión en vivo tiene que ir con la sesión del usuario: sin ella entra como anónimo y las reglas
+      // por fila no le dejan ver ningún cambio (pasaba al suscribirse antes de que la sesión estuviera cargada)
+      const { data } = await supabase.auth.getSession();
+      await supabase.realtime.setAuth(data.session?.access_token ?? null);
+      if (cerrado) return;
+      canal = supabase
+        .channel(`vivo:${idDe(o)}:${Math.random().toString(36).slice(2)}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: o.tabla, ...(o.filtro ? { filter: `${o.filtro.columna}=eq.${o.filtro.valor}` } : {}) },
+          alCambiar,
+        )
+        .subscribe((estado) => {
+          // Al (re)conectar se piden los datos: así no se pierde nada de lo que pasó mientras estaba cortado
+          if (estado === "SUBSCRIBED") void a.recargar();
+        });
+    })();
     const visible = () => alVolver(document.visibilityState === "visible" ? "visible" : "hidden", () => void a.recargar());
     document.addEventListener("visibilitychange", visible);
     a.cerrar = () => {
+      cerrado = true;
       document.removeEventListener("visibilitychange", visible);
-      void supabase.removeChannel(canal);
+      if (canal) void supabase.removeChannel(canal);
     };
   };
 
