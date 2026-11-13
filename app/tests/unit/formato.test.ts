@@ -1,0 +1,24 @@
+import { expect, test } from "vitest";
+import { dmId, docTipoDe, isoDe, tipoDe, urlSegura } from "@/lib/formato";
+
+test("dmId ordena las dos claves", () => expect(dmId("J", "C")).toBe("dm:C-J"));
+test("isoDe", () => expect(isoDe(new Date(2026, 0, 5))).toBe("2026-01-05"));
+test("docTipoDe", () => {
+  expect(docTipoDe("https://docs.google.com/document/d/x")).toBe("doc");
+  expect(docTipoDe("https://docs.google.com/spreadsheets/d/x")).toBe("sheet");
+  expect(docTipoDe("https://docs.google.com/presentation/d/x")).toBe("slide");
+  expect(docTipoDe("https://drive.google.com/drive/u/0/folders/x")).toBe("carpeta");
+  expect(docTipoDe("https://drive.google.com/file/d/x")).toBe("archivo");
+  expect(docTipoDe("https://notion.so/x")).toBe("notion");
+  expect(docTipoDe("https://x.com/a.pdf")).toBe("pdf");
+});
+test("tipoDe", () => {
+  expect(tipoDe("https://www.loom.com/share/x")).toBe("loom");
+  expect(tipoDe("https://drive.google.com/x")).toBe("drive");
+  expect(tipoDe("https://youtu.be/x")).toBe("video");
+});
+test("urlSegura solo deja https", () => {
+  expect(urlSegura("https://loom.com/x")).toBe(true);
+  expect(urlSegura("javascript:alert(1)")).toBe(false);
+  expect(urlSegura("http://x.com")).toBe(false);
+});

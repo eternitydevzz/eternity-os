@@ -1,0 +1,67 @@
+# Tests en GitHub (sin Docker en el Mac). En cada push a main:
+# 1) tipos, lint y tests unitarios; 2) tests de integración contra un Supabase LOCAL que GitHub levanta aquí
+#    (aplica la migración de app/supabase/migrations; nunca toca la base de la nube).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  unitarios:
+    name: Tipos, lint y unitarios
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      # Los tipos de las rutas (PageProps…) los genera Next: sin build, con typegen
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npx eslint .
+      - run: npx vitest run tests/unit
+
+  integracion:
+    name: Integración (Supabase local)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.90.0
+      - name: Arrancar Supabase local (aplica la migración)
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+      - name: Variables de la base local
+        run: |
+          eval "$(supabase status -o env)"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}"
+            echo "SUPABASE_SECRET_KEY=${SECRET_KEY:-$SERVICE_ROLE_KEY}"
+            echo "CLAVE_CIFRADO=$(openssl rand -base64 32)"
+          } > .env.local
+      - run: npx vitest run tests/integracion --retry=1
+      - name: Parar Supabase
+        if: always()
+        run: supabase stop --no-backup

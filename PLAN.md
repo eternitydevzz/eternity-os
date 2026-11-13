@@ -189,9 +189,9 @@ Esperado: el repositorio en GitHub tiene el plan y la maqueta, y **ningún** arc
 
 **Interfaces:**
 - Usa: `VENTAS/app` como fuente para copiar (`package.json`, `src/lib/cifrado.ts`, `src/lib/resultado.ts`, `src/lib/supabase/`, `src/proxy.ts`, `tests.yml`).
-- Produce: todo `contracts/codigo-compartido.md` menos las piezas de pantalla, y el esquema de `data-model.md`. Además `SKILLS` en `constantes.ts` (maqueta 877-884), `useSinLeer(): Record<string, number>` en `src/lib/datos/sin-leer.ts` (mensajes de otros posteriores a mi `lecturas.leido_hasta`, por canal; lo usa la barra lateral), `urlSegura(url: string): boolean` en `src/lib/formato.ts`, y en `src/lib/datos/nucleo.ts` (lo usan `useTareas` y `useColeccion` por dentro): `guardarCambios<T>(actualizar: (id: string, cambios: Partial<T>) => Promise<{ error: unknown }>, id: string, cambios: Partial<T>): Promise<void>`, `alVolver(estado: "visible" | "hidden", recargar: () => void): void` y `valorCociente(filas: Record<string, number>[], clave: string): number | null`.
+- Produce: todo `contracts/codigo-compartido.md` menos las piezas de pantalla, y el esquema de `data-model.md`. Además `SKILLS` en `constantes.ts` (maqueta 877-884), `useSinLeer(): Record<string, number>` en `src/lib/datos/sin-leer.ts` (mensajes de otros posteriores a mi `lecturas.leido_hasta`, por canal; lo usa la barra lateral) y `marcarLeido(personaId: string, canal: string): Promise<void>` en el mismo archivo (la tabla `lecturas` no tiene cambios en vivo: esta función pone al día el contador al momento), `<ProveedorPerfiles perfiles yo>` en `src/lib/datos/perfiles.ts` (lo monta `(panel)/layout.tsx`; sin él `usePerfiles` no funciona), `urlSegura(url: string): boolean` en `src/lib/formato.ts`, y en `src/lib/datos/nucleo.ts` (lo usan `useTareas` y `useColeccion` por dentro): `guardarCambios<T>(actualizar: (id: string, cambios: Partial<T>) => Promise<{ error: unknown }>, id: string, cambios: Partial<T>): Promise<void>`, `alVolver(estado: "visible" | "hidden", recargar: () => void): void` y `valorCociente(filas: Record<string, number>[], clave: string): number | null`.
 
-- [ ] **Paso 1: Crear la app.** Copiar la configuración de `VENTAS/app` dejando solo estas dependencias: `next`, `react`, `react-dom`, `@supabase/ssr`, `@supabase/supabase-js`, `lucide-react`, `server-only`; y de desarrollo: `tailwindcss`, `@tailwindcss/turbopack`, `typescript`, `vitest`, `eslint`, `eslint-config-next`, `@types/*`. Mismas versiones que ventas.
+- [x] **Paso 1: Crear la app.** Copiar la configuración de `VENTAS/app` dejando solo estas dependencias: `next`, `react`, `react-dom`, `@supabase/ssr`, `@supabase/supabase-js`, `lucide-react`, `server-only`; y de desarrollo: `tailwindcss`, `@tailwindcss/turbopack`, `typescript`, `vitest`, `eslint`, `eslint-config-next`, `@types/*`. Mismas versiones que ventas.
 
 ```bash
 cd app && npm install && npx tsc --noEmit
@@ -199,7 +199,7 @@ cd app && npm install && npx tsc --noEmit
 
 Esperado: sin errores.
 
-- [ ] **Paso 2: Tests que fallan** (`formato.test.ts`; los valores salen de las autocomprobaciones de la maqueta, líneas 2943-2951).
+- [x] **Paso 2: Tests que fallan** (`formato.test.ts`; los valores salen de las autocomprobaciones de la maqueta, líneas 2943-2951).
 
 ```ts
 import { expect, test } from "vitest";
@@ -272,7 +272,7 @@ test("valor de un cociente = suma ÷ suma", () => {
 test("sin filas en el rango devuelve null", () => expect(valorCociente([], "cpl")).toBeNull());
 ```
 
-- [ ] **Paso 3: Ver que fallan.**
+- [x] **Paso 3: Ver que fallan.**
 
 ```bash
 npm run test:unit
@@ -280,9 +280,9 @@ npm run test:unit
 
 Esperado: FALLA con «Cannot find module '@/lib/formato'».
 
-- [ ] **Paso 4: Escribir `src/lib/`** con las firmas exactas de `contracts/codigo-compartido.md`. `cifrado.ts` y `resultado.ts` se copian de ventas sin tocar. `formato.ts` y `constantes.ts` se pasan de la maqueta (líneas 756-768, 1067-1091, 1153-1167, 1863-1873, 2051, 2418-2422).
+- [x] **Paso 4: Escribir `src/lib/`** con las firmas exactas de `contracts/codigo-compartido.md`. `cifrado.ts` y `resultado.ts` se copian de ventas sin tocar. `formato.ts` y `constantes.ts` se pasan de la maqueta (líneas 756-768, 1067-1091, 1153-1167, 1863-1873, 2051, 2418-2422).
 
-- [ ] **Paso 5: Ver que pasan.**
+- [x] **Paso 5: Ver que pasan.**
 
 ```bash
 npm run test:unit
@@ -290,9 +290,9 @@ npm run test:unit
 
 Esperado: todos en verde.
 
-- [ ] **Paso 6: La migración**, con las tablas, reglas por fila, disparadores (`actualizado_en`, `hecho_en`), el cajón `archivos` y los cambios en vivo de `data-model.md`.
+- [x] **Paso 6: La migración**, con las tablas, reglas por fila, disparadores (`actualizado_en`, `hecho_en`), el cajón `archivos` y los cambios en vivo de `data-model.md`.
 
-- [ ] **Paso 7: Test de integración de permisos** (`tests/integracion/permisos.test.ts`; corre en GitHub).
+- [x] **Paso 7: Test de integración de permisos** (`tests/integracion/permisos.test.ts`; corre en GitHub).
 
 ```ts
 test("sin sesión no se leen tareas", async () => expect((await anonimo.from("tareas").select()).data).toEqual([]));
@@ -308,7 +308,7 @@ test("José no puede cambiar un aviso (solo el admin)", async () =>
   expect((await jose.from("elementos").update({ datos: {} }).eq("tipo", "aviso").select()).data).toEqual([]));
 ```
 
-- [ ] **Paso 8: Aplicar la migración en la nube** (la lanza Claude con la CLI).
+- [x] **Paso 8: Aplicar la migración en la nube** (la lanza Claude con la CLI).
 
 ```bash
 supabase link --project-ref <ref> && supabase db push
@@ -316,7 +316,7 @@ supabase link --project-ref <ref> && supabase db push
 
 Esperado: «Finished supabase db push». En el panel aparecen las 10 tablas.
 
-- [ ] **Paso 9: `scripts/sembrar.mjs`.** Crea los 3 usuarios (contraseña temporal aleatoria, escrita en `app/scripts/salida/accesos.csv`, que no se sube), sus perfiles, las 4 `subareas`, las 51 tareas de `tareas.md` **sin fecha** (M3 con `repeticion` «cada semana» y M5 «cada día»), los 12 sistemas, `config_dailys` y 2 avisos apagados. Sin `--confirmar` solo cuenta.
+- [x] **Paso 9: `scripts/sembrar.mjs`.** Crea los 3 usuarios (contraseña temporal aleatoria, escrita en `app/scripts/salida/accesos.csv`, que no se sube), sus perfiles, las 4 `subareas`, las 51 tareas de `tareas.md` **sin fecha** (M3 con `repeticion` «cada semana» y M5 «cada día»), los 12 sistemas, `config_dailys` y 2 avisos apagados. Sin `--confirmar` solo cuenta.
 
 ```bash
 node --env-file=.env.local scripts/sembrar.mjs
@@ -330,7 +330,7 @@ node --env-file=.env.local scripts/sembrar.mjs --confirmar
 
 Esperado: «Hecho». Lanzarlo dos veces no duplica nada.
 
-- [ ] **Paso 10: Commit.**
+- [x] **Paso 10: Commit.**
 
 ```bash
 git add app .github && git commit -m "feat: armazón, base de datos y código compartido"
@@ -597,7 +597,7 @@ test("Cristian la recupera igual", async () => expect((await comoCristian(() => 
 - Tests: `app/tests/unit/chat.test.ts`
 
 **Interfaces:**
-- Usa: tablas `mensajes` y `lecturas`, `usePerfiles`, `useSinLeer` (Tarea 1), `dmId`, `mencionados` y `nuevaTarea` (huecos de A), `notificar`.
+- Usa: tablas `mensajes` y `lecturas`, `usePerfiles`, `useSinLeer` y `marcarLeido` (Tarea 1; marcar leído siempre con `marcarLeido`), `dmId`, `mencionados` y `nuevaTarea` (huecos de A), `notificar`.
 - Produce: `useMensajes(canal: string): { mensajes: Mensaje[]; enviar(texto: string, respondeA?: string): Promise<void>; reaccionar(id: string, r: "visto" | "hecho" | "ok"): Promise<void> }`; `canalesDe(yo: ClavePersona): string[]`, `trozos(texto: string): Trozo[]`.
 
 - [ ] **Paso 1: Test que falla.**
