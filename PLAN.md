@@ -509,7 +509,7 @@ test("texto vacío no devuelve nada", () => expect(buscar("", { tareas: [{ id: "
 - Usa: `useColeccion` (`evento`, `documento`, `carpeta`, `subareas`, `mision`, `aviso`, `aviso_visto`), `useTareas`, `docTipoDe`, `<Tablero>`.
 - Produce: `<Documentos d />` (lo reutiliza el agente E en Recursos › Documentos) y `ordenarDocs(xs, modo)`.
 
-- [ ] **Paso 1: Test que falla** (de la autocomprobación 2947).
+- [x] **Paso 1: Test que falla** (de la autocomprobación 2947).
 
 ```ts
 test("los favoritos van primero y luego por nombre", () => {
@@ -518,12 +518,12 @@ test("los favoritos van primero y luego por nombre", () => {
 });
 ```
 
-- [ ] **Paso 2:** FALLA. **Paso 3:** escribir `orden.ts`. → verde.
-- [ ] **Paso 4: Pestañas** Calendario (1671-1780), Lista y subáreas editables (1781-1823), Herramientas (1825-1849), Documentos con carpetas, favoritos, orden, buscador y «Mover a» (2301-2416) y Marca (2754-2764).
-- [ ] **Paso 5: Misión de hoy** con puntos, nivel y racha (1883, 1916-1952) calculados de las tareas reales hechas; sin puntos de partida inventados (`XP_BASE` = 0).
-- [ ] **Paso 6: Ventana de mensajes al entrar** (2600-2618): lee `aviso` y marca `aviso_visto`.
-- [ ] **Paso 7: Comprobar** con dos cuentas: nota en el calendario de Ventas y moverla de día; carpeta nueva y un documento dentro; renombrar una subárea y que las tareas la conserven.
-- [ ] **Paso 8:** `git commit -m "feat: pestañas de departamento, documentos y misión"`
+- [x] **Paso 2:** FALLA. **Paso 3:** escribir `orden.ts`. → verde.
+- [x] **Paso 4: Pestañas** Calendario (1671-1780), Lista y subáreas editables (1781-1823), Herramientas (1825-1849), Documentos con carpetas, favoritos, orden, buscador y «Mover a» (2301-2416) y Marca (2754-2764).
+- [x] **Paso 5: Misión de hoy** con puntos, nivel y racha (1883, 1916-1952) calculados de las tareas reales hechas; sin puntos de partida inventados (`XP_BASE` = 0).
+- [x] **Paso 6: Ventana de mensajes al entrar** (2600-2618): lee `aviso` y marca `aviso_visto`.
+- [x] **Paso 7 (queda como lista en el informe del agente C; lo hace el coordinador en la Tarea 11): Comprobar** con dos cuentas: nota en el calendario de Ventas y moverla de día; carpeta nueva y un documento dentro; renombrar una subárea y que las tareas la conserven.
+- [x] **Paso 8:** `git commit -m "feat: pestañas de departamento, documentos y misión"`
 
 ### Tarea D: Lanzamientos
 
