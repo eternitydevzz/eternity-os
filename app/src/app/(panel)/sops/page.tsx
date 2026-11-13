@@ -7,6 +7,7 @@ import { Sops } from "@/components/sops/sops";
 import { Cabecera } from "@/components/ui";
 import { useColeccion } from "@/lib/datos/coleccion";
 import type { Sop } from "@/lib/tipos";
+import { cuenta } from "@/lib/formato";
 
 // SOPs y procesos (maqueta 2250-2258): pestañas SOPs y Skills de Claude
 export default function Pagina() {
@@ -24,7 +25,7 @@ export default function Pagina() {
   );
   return (
     <div>
-      <Cabecera titulo="SOPs y procesos" subtitulo={`${sops.length} procesos con Loom, vídeo o Drive`} />
+      <Cabecera titulo="SOPs y procesos" subtitulo={`${cuenta(sops.length, "proceso", "procesos")} con Loom, vídeo o Drive`} />
       {pest === "sops" ? <Sops sops={sops} crear={crear} pestanas={pestanas} /> : (
         <>
           <div className="tarjeta mb-5 p-2"><div className="flex flex-wrap items-center gap-2">{pestanas}</div></div>

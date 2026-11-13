@@ -7,6 +7,7 @@ import { Grabaciones, SubirDaily } from "@/components/dailys/grabaciones";
 import { Cabecera } from "@/components/ui";
 import { useColeccion } from "@/lib/datos/coleccion";
 import type { Daily } from "@/lib/tipos";
+import { cuenta } from "@/lib/formato";
 
 // Dailys del equipo (maqueta 2564-2581): pestañas Calendario y Grabaciones
 export default function Pagina() {
@@ -21,7 +22,7 @@ export default function Pagina() {
 
   return (
     <div>
-      <Cabecera titulo="Dailys del equipo" subtitulo={`${dailys.length} grabaciones · los acuerdos se pasan a tareas con un clic`} />
+      <Cabecera titulo="Dailys del equipo" subtitulo={`${cuenta(dailys.length, "grabación", "grabaciones")} · los acuerdos se pasan a tareas con un clic`} />
       <div className="mb-[30px] mt-7 flex flex-wrap items-end gap-2 border-b border-borde">
         <div className="inline-flex flex-wrap gap-2.5" role="tablist">
           {pestanas.map(([k, n, I]) => (

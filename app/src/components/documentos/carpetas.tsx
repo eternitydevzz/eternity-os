@@ -5,6 +5,7 @@ import { Folder, FolderPlus, Palette, Pencil, Trash2 } from "lucide-react";
 import { toast } from "@/components/toasts";
 import { useColeccion } from "@/lib/datos/coleccion";
 import type { Carpeta, Color, Departamento, Documento, Elemento } from "@/lib/tipos";
+import { cuenta } from "@/lib/formato";
 
 // Carpetas de documentos (un nivel) de cada departamento (maqueta 2350, 2367-2373, 2398-2414)
 export const COLORES_C: Color[] = ["primario", "oro", "morado", "ok", "aviso"];
@@ -82,7 +83,7 @@ export function RejillaCarpetas({ d, docs, alAbrir, alSoltar, renombrando, setRe
               onDragOver={(e) => { if (!esDoc(e)) return; e.preventDefault(); setSobre(c.id); }}
               onDragLeave={() => setSobre((s) => (s === c.id ? null : s))}
               onDrop={(e) => { e.preventDefault(); setSobre(null); const id = leerArrastre(e); if (id) alSoltar(id, c.id); }}
-              aria-label={`Abrir la carpeta ${c.datos.n}, ${n} documentos`}
+              aria-label={`Abrir la carpeta ${c.datos.n}, ${cuenta(n, "documento", "documentos")}`}
               className={`tarjeta group relative flex min-w-0 cursor-pointer flex-col gap-2.5 p-4 text-left transition-all duration-200 hover:-translate-y-[3px] ${sobre === c.id ? "!border-primario shadow-[inset_0_0_0_2px_var(--primario)]" : ""}`}
             >
               <span className={`grid h-11 w-11 place-items-center rounded-[13px] text-white ${FONDO[c.datos.color] ?? FONDO.primario}`}><Folder className="h-5 w-5" /></span>

@@ -52,3 +52,6 @@ export const urlSegura = (url: string) => {
 
 // Quita acentos y mayúsculas (para buscar)
 export const normalizar = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+// «1 tarea» / «3 tareas»
+export const cuenta = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;

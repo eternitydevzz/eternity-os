@@ -19,6 +19,7 @@ import { Cabecera } from "@/components/ui";
 import { DEPARTAMENTOS } from "@/lib/constantes";
 import { useTareas } from "@/lib/datos/tareas";
 import type { Departamento } from "@/lib/tipos";
+import { cuenta } from "@/lib/formato";
 
 // Departamento (maqueta 1828-1847): cabecera con métricas y misión, pestañas y subáreas.
 // La pestaña va en la dirección (?pestana=calendario) para poder enlazarla desde otras pantallas.
@@ -44,7 +45,7 @@ export default function Pagina({ params, searchParams }: PageProps<"/departament
 
   return (
     <div>
-      <Cabecera titulo={DEPARTAMENTOS[dep].nombre} subtitulo={`${todas.length} tareas del departamento`} />
+      <Cabecera titulo={DEPARTAMENTOS[dep].nombre} subtitulo={`${cuenta(todas.length, "tarea", "tareas")} del departamento`} />
       <BandaMetricas d={dep} />
       <Mision d={dep} />
       <BarraPestanas d={dep} pestana={pestana} alCambiar={(k) => router.replace(`/departamento/${dep}${k === "tablero" ? "" : `?pestana=${k}`}`, { scroll: false })} accion={accion}>

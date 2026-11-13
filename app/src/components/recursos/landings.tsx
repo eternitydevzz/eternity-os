@@ -7,7 +7,7 @@ import { CarpetasRecurso, botonMini } from "@/components/recursos/carpetas";
 import { FormLanding } from "@/components/recursos/formularios";
 import { Cabecera, Insignia, type Tono } from "@/components/ui";
 import { useColeccion } from "@/lib/datos/coleccion";
-import { urlSegura } from "@/lib/formato";
+import { urlSegura, cuenta } from "@/lib/formato";
 import type { Elemento, Landing } from "@/lib/tipos";
 
 const TONO: Record<string, Tono> = { Lanzamiento: "primario", Ventas: "oro", Marketing: "morado" };
@@ -66,7 +66,7 @@ export function Landings() {
   const xs = [...col.items].sort((a, b) => a.datos.n.localeCompare(b.datos.n, "es"));
   return (
     <>
-      <Cabecera titulo="Recursos" subtitulo={`${xs.length} landings · toca una para verla en grande`} />
+      <Cabecera titulo="Recursos" subtitulo={`${cuenta(xs.length, "landing", "landings")} · toca una para verla en grande`} />
       <CarpetasRecurso pestana="landings" items={xs} clave={(x) => x.id} nombre="landings" vacio={col.cargando ? "Cargando…" : "Sin datos. Añade la primera landing."}
         acciones={<button className="btn-primario" onClick={() => setForm("nueva")}><Plus className="h-4 w-4" />Añadir landing</button>}
         pintar={(lista, h) => (
