@@ -46,7 +46,7 @@ export default function Pagina() {
     <>
       {/* En la maqueta el título va escondido en Inicio: el saludo sale en la portada */}
       <Cabecera titulo="" />
-      <div className="relative -mt-[66px] mb-5 flex min-h-[98px] flex-wrap items-center gap-6 overflow-hidden rounded-[28px] border border-white/[0.08] py-3.5 pl-7 pr-[380px] text-white bg-[radial-gradient(55%_90%_at_10%_8%,rgb(210_74_86/.6),transparent_62%),radial-gradient(42%_80%_at_90%_-5%,rgb(229_172_53/.34),transparent_62%),radial-gradient(70%_110%_at_68%_115%,rgb(123_26_34/.85),transparent_66%),linear-gradient(135deg,#2c0b11,#13060a)] before:pointer-events-none before:absolute before:-right-[140px] before:-top-[260px] before:h-[520px] before:w-[520px] before:rounded-full before:border before:border-white/[0.07] after:pointer-events-none after:absolute after:-right-[290px] after:-top-[410px] after:h-[820px] after:w-[820px] after:rounded-full after:border after:border-white/[0.07] max-[820px]:-mt-[78px] max-[640px]:min-h-0 max-[640px]:px-[18px] max-[640px]:pb-4 max-[640px]:pt-[70px]">
+      <div className="relative -mt-[66px] mb-5 flex min-h-[98px] flex-wrap items-center gap-6 overflow-hidden rounded-[28px] border border-white/[0.08] py-3.5 pl-7 pr-[380px] text-white bg-[radial-gradient(55%_90%_at_10%_8%,var(--portada-luz-1),transparent_62%),radial-gradient(42%_80%_at_90%_-5%,var(--portada-luz-2),transparent_62%),radial-gradient(70%_110%_at_68%_115%,var(--portada-luz-3),transparent_66%),linear-gradient(135deg,var(--portada-fondo-1),var(--portada-fondo-2))] before:pointer-events-none before:absolute before:-right-[140px] before:-top-[260px] before:h-[520px] before:w-[520px] before:rounded-full before:border before:border-white/[0.07] after:pointer-events-none after:absolute after:-right-[290px] after:-top-[410px] after:h-[820px] after:w-[820px] after:rounded-full after:border after:border-white/[0.07] max-[820px]:-mt-[78px] max-[640px]:min-h-0 max-[640px]:px-[18px] max-[640px]:pb-4 max-[640px]:pt-[70px]">
         <div className="relative min-w-[220px] flex-1">
           <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">{fecha}</div>
           <div className="mt-1 text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere] max-[640px]:text-[26px]">{enNavegador && `${saludo}, ${yo.nombre}`}&nbsp;</div>
@@ -153,7 +153,7 @@ function TarjetaLanzamiento({ tareas }: { tareas: Tarea[] }) {
   const hoy = isoDe(new Date());
   const orden = [...lanzs].sort((a, b) => a.datos.ini.localeCompare(b.datos.ini));
   const L = orden.find((l) => l.datos.fin >= hoy) ?? orden.at(-1);
-  const clase = "tarjeta block p-5 text-white bg-[linear-gradient(135deg,rgb(163_33_44/.6),rgb(123_26_34/.4))]";
+  const clase = "tarjeta block p-5 text-white bg-[linear-gradient(135deg,var(--lanz-luz-1),var(--lanz-luz-2))]";
   if (!L) {
     return (
       <Link href="/lanzamientos" className={clase}>

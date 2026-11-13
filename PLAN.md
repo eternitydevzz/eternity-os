@@ -736,7 +736,7 @@ cd app && npx tsc --noEmit && npm run lint && npm run test:unit && npm run build
 ```
 
 - [x] **Paso 4: Subir** y ver que GitHub pasa los tests de integración y Vercel publica.
-- [ ] **Paso 5 (hecho solo en parte, ver «Pendiente tras el repaso»): Repaso completo** de `quickstart.md` (puntos 1 a 5) en `localhost` con la sesión de Cristian, en ordenador y en 375 px, en claro y en oscuro, con la maqueta al lado. Incluye las listas «Comprobar en el navegador» de los 8 informes. Lo que pide una segunda cuenta (José o Thiago) se prueba con script desde el servidor y con los tests de permisos, y Cristian lo repite con dos cuentas en la app publicada.
+- [x] **Paso 5 (con una cuenta; lo de dos cuentas pasa a la Tarea 12, Cristian 13 nov): Repaso completo** de `quickstart.md` (puntos 1 a 5) en `localhost` con la sesión de Cristian, en ordenador y en 375 px, en claro y en oscuro, con la maqueta al lado. Incluye las listas «Comprobar en el navegador» de los 8 informes. Lo que pide una segunda cuenta (José o Thiago) se prueba con script desde el servidor y con los tests de permisos, y Cristian lo repite con dos cuentas en la app publicada.
 - [x] **Paso 6: Lista de diferencias con la maqueta** en este archivo, apartado «Pendiente tras el repaso». Lo pequeño se arregla ahí mismo; lo grande lo decide Cristian.
 - [x] **Paso 7:** `git commit -m "chore: integración de las pantallas"`
 
@@ -746,6 +746,8 @@ cd app && npx tsc --noEmit && npm run lint && npm run test:unit && npm run build
 - [ ] **Paso 2:** «Actualizar ahora» con 60 días y comparar una semana de Ventas con el dashboard.
 - [ ] **Paso 3:** Cristian manda a José y a Thiago su contraseña temporal; entran, la cambian y mueven una tarea.
 - [ ] **Paso 4:** Cristian borra `app/scripts/salida/accesos.csv`.
+- [ ] **Paso 5: Prueba con dos cuentas a la vez** (Cristian y José en dos navegadores en `os.eternity.llc`): mensaje en #general aparece en el otro sin recargar y sube su contador; Thiago no ve el directo Cristian-José; la nota personal de uno no la ve el otro; mencionar a José en un comentario le llega a su campana; arrastrar una nota del calendario de Ventas a otro día y verla moverse en el otro.
+- [ ] **Paso 6:** Cerrar en Supabase el registro de cuentas nuevas (Authentication → Sign In / Providers → «Allow new users to sign up» desactivado).
 
 ---
 
@@ -917,9 +919,9 @@ Tarea 11, 13 nov 2026. Las 8 ramas se unieron sin choques; 0 huecos; `tsc`, lint
 **Sin repasar todavía (falta hacerlo con dos cuentas o a mano):** las listas «Comprobar en el navegador» de los 8 informes una a una, con la maqueta al lado; todo lo que pide una segunda cuenta (chat en vivo entre dos, directos que Thiago no ve, notas privadas); Conexiones con claves reales (Meta, Claude, ChatGPT).
 
 **Para decidir (Cristian):**
-1. Campana: el número baja al pulsar «Marcar todo como leído» (maqueta), no al abrirla (plan).
+1. ~~Campana~~ Cristian, 13 nov: se queda como la maqueta. El número baja al pulsar «Marcar todo como leído» (maqueta), no al abrirla (plan).
 2. ~~`nuevaTarea(pre, alCrear?)`~~ Resuelto el 13 nov: se queda. Dailys lo usa para enlazar el acuerdo con su tarea (el apaño por título hacía caer la pantalla en un bucle).
-3. Colores escritos tal cual en la portada de Inicio y la tarjeta del lanzamiento (B): sin token en `globals.css` para ellos.
+3. ~~Colores sueltos en Inicio~~ Cristian, 13 nov: pasados a tokens (`--portada-*` y `--lanz-*` en `globals.css`, iguales en claro y oscuro porque la portada es oscura en los dos). Mismos colores que la maqueta.
 4. ~~Datos de prueba sin PRUEBA-~~ Cristian, 13 nov: se dejan (3 notificaciones a José y 1 línea de actividad en M1).
 5. ~~Foto de perfil de Cristian~~ La subió Cristian (13 nov): subir foto en Mi perfil funciona con uso real.
 

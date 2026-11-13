@@ -5,6 +5,14 @@
 
 /* ---------- Tokens: tema claro (glass estilo iOS, granate Eternity) ---------- */
 :root {
+  /* Portada de Inicio y tarjeta del lanzamiento: oscuras en los dos temas (maqueta), por eso iguales en :root y .dark */
+  --portada-luz-1: rgb(210 74 86 / 0.6);
+  --portada-luz-2: rgb(229 172 53 / 0.34);
+  --portada-luz-3: rgb(123 26 34 / 0.85);
+  --portada-fondo-1: #2c0b11;
+  --portada-fondo-2: #13060a;
+  --lanz-luz-1: rgb(163 33 44 / 0.6);
+  --lanz-luz-2: rgb(123 26 34 / 0.4);
   --fondo: #f7eff0;
   --fondo-2: #efe3e5;
   /* Superficies de vidrio: translúcidas; el desenfoque lo pone .tarjeta / .vidrio */
@@ -36,6 +44,14 @@
 
 /* ---------- Tokens: tema oscuro (glass sobre negro granate) ---------- */
 .dark {
+  /* Portada de Inicio y tarjeta del lanzamiento: oscuras en los dos temas (maqueta), por eso iguales en :root y .dark */
+  --portada-luz-1: rgb(210 74 86 / 0.6);
+  --portada-luz-2: rgb(229 172 53 / 0.34);
+  --portada-luz-3: rgb(123 26 34 / 0.85);
+  --portada-fondo-1: #2c0b11;
+  --portada-fondo-2: #13060a;
+  --lanz-luz-1: rgb(163 33 44 / 0.6);
+  --lanz-luz-2: rgb(123 26 34 / 0.4);
   --fondo: #0f0709;
   --fondo-2: #1a0c10;
   --panel: rgb(64 22 30 / 0.48);
