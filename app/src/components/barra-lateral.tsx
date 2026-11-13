@@ -52,7 +52,7 @@ export function BarraLateral({ abierto, alCerrar }: { abierto: boolean; alCerrar
   return (
     <aside
       aria-label="Menú"
-      className={`vidrio tarjeta fixed left-0 top-0 z-[65] m-3 flex h-[calc(100vh-24px)] w-64 shrink-0 flex-col rounded-[26px] px-3 py-[18px] transition-transform duration-300 min-[821px]:sticky min-[821px]:top-3 min-[821px]:translate-x-0 ${
+      className={`vidrio tarjeta fixed left-0 top-0 z-[65] min-[821px]:z-auto m-3 flex h-[calc(100vh-24px)] w-64 shrink-0 flex-col rounded-[26px] px-3 py-[18px] transition-transform duration-300 min-[821px]:sticky min-[821px]:top-3 min-[821px]:translate-x-0 ${
         abierto ? "translate-x-0" : "-translate-x-[110%]"
       }`}
     >

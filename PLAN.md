@@ -720,8 +720,8 @@ test("cambiar la contraseña con la actual mal da error", async () =>
 **Interfaces:**
 - Usa: las ramas `tarea-a` … `tarea-h`.
 
-- [ ] **Paso 1: Unir** en este orden: `tarea-a`, `tarea-c`, `tarea-h`, `tarea-b`, `tarea-d`, `tarea-e`, `tarea-f`, `tarea-g`. Si hay choque en lo compartido, gana `main`.
-- [ ] **Paso 2: Comprobar que no queda ningún hueco** (cada uno lo rellenó su dueño; al unir las ramas ya están enlazados): `abrirTarea` y `nuevaTarea` (A) en B, D, F y G; `<Documentos>` (C) en E; `<MetricasDepartamento>` y `<BandaMetricas>` (H) en C; `mencionados` (A) en F.
+- [x] **Paso 1: Unir** en este orden: `tarea-a`, `tarea-c`, `tarea-h`, `tarea-b`, `tarea-d`, `tarea-e`, `tarea-f`, `tarea-g`. Si hay choque en lo compartido, gana `main`.
+- [x] **Paso 2: Comprobar que no queda ningún hueco** (cada uno lo rellenó su dueño; al unir las ramas ya están enlazados): `abrirTarea` y `nuevaTarea` (A) en B, D, F y G; `<Documentos>` (C) en E; `<MetricasDepartamento>` y `<BandaMetricas>` (H) en C; `mencionados` (A) en F.
 
 ```bash
 grep -rn "EnConstruccion\|HUECO" app/src
@@ -729,16 +729,16 @@ grep -rn "EnConstruccion\|HUECO" app/src
 
 Esperado: ninguna línea.
 
-- [ ] **Paso 3: Todo en verde.**
+- [x] **Paso 3: Todo en verde.**
 
 ```bash
 cd app && npx tsc --noEmit && npm run lint && npm run test:unit && npm run build
 ```
 
 - [ ] **Paso 4: Subir** y ver que GitHub pasa los tests de integración y Vercel publica.
-- [ ] **Paso 5: Repaso completo** de `quickstart.md` (puntos 1 a 5) en `localhost` con la sesión de Cristian, en ordenador y en 375 px, en claro y en oscuro, con la maqueta al lado. Incluye las listas «Comprobar en el navegador» de los 8 informes. Lo que pide una segunda cuenta (José o Thiago) se prueba con script desde el servidor y con los tests de permisos, y Cristian lo repite con dos cuentas en la app publicada.
-- [ ] **Paso 6: Lista de diferencias con la maqueta** en este archivo, apartado «Pendiente tras el repaso». Lo pequeño se arregla ahí mismo; lo grande lo decide Cristian.
-- [ ] **Paso 7:** `git commit -m "chore: integración de las pantallas"`
+- [ ] **Paso 5 (hecho solo en parte, ver «Pendiente tras el repaso»): Repaso completo** de `quickstart.md` (puntos 1 a 5) en `localhost` con la sesión de Cristian, en ordenador y en 375 px, en claro y en oscuro, con la maqueta al lado. Incluye las listas «Comprobar en el navegador» de los 8 informes. Lo que pide una segunda cuenta (José o Thiago) se prueba con script desde el servidor y con los tests de permisos, y Cristian lo repite con dos cuentas en la app publicada.
+- [x] **Paso 6: Lista de diferencias con la maqueta** en este archivo, apartado «Pendiente tras el repaso». Lo pequeño se arregla ahí mismo; lo grande lo decide Cristian.
+- [x] **Paso 7:** `git commit -m "chore: integración de las pantallas"`
 
 ### Tarea 12: Arranque real
 
@@ -902,4 +902,18 @@ Cerrado el 13 nov: «Asisten a la llamada» no se saca del dashboard ahora (va a
 
 ## Pendiente tras el repaso
 
-(Se rellena en la Tarea 11.)
+Tarea 11, 13 nov 2026. Las 8 ramas se unieron sin choques; 0 huecos; `tsc`, lint, 59 tests y `build` en verde.
+
+**Arreglado en la Tarea 11:** la barra lateral quedaba por encima de las ventanas en ordenador; faltaban 18 iconos en `icono.tsx` (salían como un punto); se quitó `EnConstruccion`.
+
+**Repaso hecho (localhost, sesión de Cristian):** las 11 pantallas cargan con datos reales y sin errores; ficha de tarea desde Inicio, comentario con @José (le llega el aviso) y Escape la cierra; dos cambios a la vez en campos distintos de M2 se conservan; modo claro y 375 px en Marketing.
+
+**Sin repasar todavía (falta hacerlo con dos cuentas o a mano):** las listas «Comprobar en el navegador» de los 8 informes una a una, con la maqueta al lado; todo lo que pide una segunda cuenta (chat en vivo entre dos, directos que Thiago no ve, notas privadas); Conexiones con claves reales (Meta, Claude, ChatGPT).
+
+**Para decidir (Cristian):**
+1. Campana: el número baja al pulsar «Marcar todo como leído» (maqueta), no al abrirla (plan).
+2. `nuevaTarea(pre, alCrear?)`: A añadió un segundo parámetro opcional. G podría usarlo para enlazar el acuerdo de una daily con su tarea (hoy lo hace buscando por título).
+3. Colores escritos tal cual en la portada de Inicio y la tarjeta del lanzamiento (B): sin token en `globals.css` para ellos.
+4. Datos de prueba que no llevan PRUEBA-: 3 notificaciones a José y 1 línea de actividad en M1. ¿Se borran?
+
+**Diferencias con la maqueta conocidas (pequeñas):** la tarjeta no cuenta comentarios; las tareas que se repiten (M3, M5) no crean la siguiente al pasar a «Hecho»; no sale «Hola, Cristian» al entrar; la pestaña activa del departamento se ve con poco contraste en modo claro; las pestañas del departamento ocupan 3 filas a 375 px; las contraseñas no van en vivo (se recargan al abrir la pestaña); el chat no pone el chip «Tarea M10» en un mensaje pasado a tarea.
