@@ -483,7 +483,7 @@ test("siguienteId sigue la numeración del departamento", () => {
 - Usa: `useTareas`, `useColeccion` (`lanzamiento`, `pieza`, `sop`, `documento`), `usePerfiles`, `ordenFoco`, `<TarjetaTarea>`, `abrirTarea`, tabla `notificaciones`.
 - Produce: `buscar(texto: string, fuentes): Resultado[]` y los tres botones de la cabecera.
 
-- [ ] **Paso 1: Test que falla.**
+- [x] **Paso 1: Test que falla.**
 
 ```ts
 test("busca sin acentos ni mayúsculas", () =>
@@ -492,11 +492,11 @@ test("busca por código de tarea", () => expect(buscar("m10", { tareas: [{ id: "
 test("texto vacío no devuelve nada", () => expect(buscar("", { tareas: [{ id: "M1", titulo: "x" }] })).toEqual([]));
 ```
 
-- [ ] **Paso 2:** FALLA con «Cannot find module». **Paso 3:** escribir `busqueda.ts`. → verde.
-- [ ] **Paso 4: Inicio** (1568-1620): portada con saludo y fecha, «Mi día» con las 3 primeras de `ordenFoco`, «Después», tarjeta del lanzamiento más cercano, departamentos con sus cuentas y bloqueos del equipo.
-- [ ] **Paso 5: Buscador ⌘K** (2846-2899), **panel de notificaciones** (2900-2917) con «Marcar todo como leído» y en vivo, **tema** con la cookie `eternity_tema` (manual de marca 8.3) y **Escape** cierra la ventana de encima (2921-2933).
+- [x] **Paso 2:** FALLA con «Cannot find module». **Paso 3:** escribir `busqueda.ts`. → verde.
+- [x] **Paso 4: Inicio** (1568-1620): portada con saludo y fecha, «Mi día» con las 3 primeras de `ordenFoco`, «Después», tarjeta del lanzamiento más cercano, departamentos con sus cuentas y bloqueos del equipo.
+- [x] **Paso 5: Buscador ⌘K** (2846-2899), **panel de notificaciones** (2900-2917) con «Marcar todo como leído» y en vivo, **tema** con la cookie `eternity_tema` (manual de marca 8.3) y **Escape** cierra la ventana de encima (2921-2933).
 - [ ] **Paso 6: Comprobar:** Inicio enseña tus 3 tareas reales; ⌘K encuentra «M10»; al abrir la campana el número baja; el tema se mantiene al recargar.
-- [ ] **Paso 7:** `git commit -m "feat: inicio, buscador, notificaciones y tema"`
+- [x] **Paso 7:** `git commit -m "feat: inicio, buscador, notificaciones y tema"`
 
 ### Tarea C: Departamentos (menos Tablero y Métricas)
 
