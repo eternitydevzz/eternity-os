@@ -44,6 +44,17 @@ test("un 401 se devuelve como error, sin excepción", async () => {
   simularRespuesta(401);
   expect(await dash.probar("malo")).toEqual({ ok: false, error: "El dashboard rechazó el token (401)" });
 });
+test("dash.leer entiende la respuesta real del MCP (funnel como texto JSON; coge noShow, no la tasa)", async () => {
+  // Misma forma que devolvió el dashboard el 13 nov (HTTP 200, application/json), recortada y sin el token
+  const funnel = { pantalla: "KPIs → Funnel", proyecto: "Maestria", facturacion: 0, ventas: 0, llamadas: 122, citasHechas: 0, agendados: 19, noShow: 2,
+    tasas: { leadAgendado: 28.8, noShow: 18.2 }, serie: { leads: [{ dia: "12/11", valor: 11 }] } };
+  simularRespuesta(200, { result: { content: [{ type: "text", text: JSON.stringify(funnel, null, 2) }] }, jsonrpc: "2.0", id: 1 });
+  expect(await dash.leer!("x", "2026-11-12", "2026-11-12")).toEqual([
+    { clave: "llam", fecha: "2026-11-12", valor: 122 }, { clave: "agendas", fecha: "2026-11-12", valor: 19 },
+    { clave: "cierres", fecha: "2026-11-12", valor: 0 }, { clave: "fact", fecha: "2026-11-12", valor: 0 },
+    { clave: "noshow", fecha: "2026-11-12", valor: 2 },
+  ]);
+});
 test("un corte de red se devuelve como error, sin excepción", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed"); }));
   expect((await dash.probar("x")).ok).toBe(false);

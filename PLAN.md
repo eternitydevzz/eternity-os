@@ -670,6 +670,7 @@ curl -s https://dashboard.eternity.llc/api/mcp -H "Authorization: $T" -H "Conten
 Esperado: un JSON con `"llamadas"`. Si pide iniciar sesión antes (`initialize`) o da 401, **parar y avisar a Cristian**; las métricas de Ventas quedan «a mano» hasta resolverlo.
 
 > **Hecho (agente H, 13 nov 2026):** 401 «No autorizado», también con `Bearer `. El archivo `dash-token.txt` no tiene el token: tiene el comando `pbpaste > … && chmod 600 …`. Ventas queda «a mano» hasta que Cristian guarde el token de verdad.
+> **Repetido con el token bueno (13 nov):** HTTP 200, `application/json` (sin eventos); el funnel llega como texto JSON en `result.content[0].text`. `dash.probar` da ok y `dash.leer` del 12 nov da llam 8, agendas 2, cierres 0, fact 0, noshow 3. **Por revisar:** ese noshow 3 de un solo día es mayor que el 2 del rango del 9 al 12.
 
 - [x] **Paso 2: Tests que fallan.**
 
