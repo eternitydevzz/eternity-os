@@ -28,27 +28,17 @@ type Props = {
 // Grabaciones de las dailys con sus acuerdos (maqueta 2567-2580)
 export function Grabaciones({ dailys, cambiar, ver, alSubir }: Props) {
   const { tareas } = useTareas();
-  const [pendiente, setPendiente] = useState<{ id: string; i: number; t: string; antes: Set<string> } | null>(null);
-
-  // shortcut: nuevaTarea() no devuelve la tarea creada; se enlaza la primera tarea nueva con el mismo título.
-  // Si se cambia el título en la ventana, el acuerdo sigue con «Pasar a tarea». Mejorar si A añade un aviso al crear.
-  useEffect(() => {
-    if (!pendiente) return;
-    const nueva = tareas.find((x) => !pendiente.antes.has(x.id) && x.titulo === pendiente.t);
-    const d = nueva && dailys.find((x) => x.id === pendiente.id);
-    if (!nueva || !d) return;
-    const acuerdos = d.datos.acuerdos.map((a, i) => (i === pendiente.i ? { ...a, tarea: nueva.id } : a));
-    void cambiar(d.id, { acuerdos }).catch(() => toast("No se pudo enlazar la tarea al acuerdo.", { tipo: "error" })).finally(() => setPendiente(null));
-  }, [tareas, pendiente, dailys, cambiar]);
-
   useEffect(() => {
     if (ver) document.getElementById("dy-" + ver)?.scrollIntoView({ block: "center" });
   }, [ver]);
 
   const pasar = (d: Elemento<Daily>, i: number) => {
     const a = d.datos.acuerdos[i];
-    setPendiente({ id: d.id, i, t: a.t, antes: new Set(tareas.map((x) => x.id)) });
-    nuevaTarea({ titulo: a.t, responsables: [a.q] });
+    // Al crearse la tarea, nuevaTarea avisa con ella (alCrear) y el acuerdo queda enlazado a su código
+    nuevaTarea({ titulo: a.t, responsables: [a.q] }, (t) => {
+      const acuerdos = d.datos.acuerdos.map((x, j) => (j === i ? { ...x, tarea: t.id } : x));
+      cambiar(d.id, { acuerdos }).catch(() => toast("No se pudo enlazar la tarea al acuerdo.", { tipo: "error" }));
+    });
   };
 
   const orden = [...dailys].sort((a, b) => b.datos.f.localeCompare(a.datos.f));

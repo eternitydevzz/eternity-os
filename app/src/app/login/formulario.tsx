@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { entrar } from "./acciones";
 import type { ClavePersona } from "@/lib/tipos";
 
-type PerfilLogin = { clave: ClavePersona; nombre: string; rol: string; foto: string | null };
+type PerfilLogin = { clave: ClavePersona; nombre: string; foto: string | null };
 const FONDO: Record<ClavePersona, string> = {
   C: "bg-linear-135 from-primario to-eternity",
   J: "bg-linear-135 from-oro to-aviso",
@@ -99,7 +99,6 @@ export function Formulario({ perfiles }: { perfiles: PerfilLogin[] }) {
                     {p.foto ? "" : p.nombre[0]}
                   </span>
                   <b>{p.nombre}</b>
-                  <small className="text-xs text-texto-3">{p.rol}</small>
                 </button>
               );
             })}

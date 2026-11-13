@@ -735,7 +735,7 @@ Esperado: ninguna línea.
 cd app && npx tsc --noEmit && npm run lint && npm run test:unit && npm run build
 ```
 
-- [ ] **Paso 4: Subir** y ver que GitHub pasa los tests de integración y Vercel publica.
+- [x] **Paso 4: Subir** y ver que GitHub pasa los tests de integración y Vercel publica.
 - [ ] **Paso 5 (hecho solo en parte, ver «Pendiente tras el repaso»): Repaso completo** de `quickstart.md` (puntos 1 a 5) en `localhost` con la sesión de Cristian, en ordenador y en 375 px, en claro y en oscuro, con la maqueta al lado. Incluye las listas «Comprobar en el navegador» de los 8 informes. Lo que pide una segunda cuenta (José o Thiago) se prueba con script desde el servidor y con los tests de permisos, y Cristian lo repite con dos cuentas en la app publicada.
 - [x] **Paso 6: Lista de diferencias con la maqueta** en este archivo, apartado «Pendiente tras el repaso». Lo pequeño se arregla ahí mismo; lo grande lo decide Cristian.
 - [x] **Paso 7:** `git commit -m "chore: integración de las pantallas"`
@@ -906,14 +906,17 @@ Tarea 11, 13 nov 2026. Las 8 ramas se unieron sin choques; 0 huecos; `tsc`, lint
 
 **Arreglado en la Tarea 11:** la barra lateral quedaba por encima de las ventanas en ordenador; faltaban 18 iconos en `icono.tsx` (salían como un punto); se quitó `EnConstruccion`.
 
+**Segunda pasada (13 nov, tarde):** ⌘K encuentra M10, Enter abre su ficha y Escape la cierra; chat: `<img onerror>` se ve como texto y M10 sale como botón; contraseña guardada solo para Cristian y cifrada (`v1:`, sin el texto); lanzamiento 24-27 nov con sus 4 fases correctas; daily con Loom y 2 acuerdos pasados a tarea (M19, M20). **Arreglado:** «Pasar a tarea» en Dailys hacía caer la pantalla (bucle infinito); en el login ya no sale el rol bajo cada nombre (Cristian). `os.eternity.llc` funciona (registro A en GoDaddy y certificado pedido a mano a Vercel). Todo lo PRUEBA-11 se borró.
+
 **Repaso hecho (localhost, sesión de Cristian):** las 11 pantallas cargan con datos reales y sin errores; ficha de tarea desde Inicio, comentario con @José (le llega el aviso) y Escape la cierra; dos cambios a la vez en campos distintos de M2 se conservan; modo claro y 375 px en Marketing.
 
 **Sin repasar todavía (falta hacerlo con dos cuentas o a mano):** las listas «Comprobar en el navegador» de los 8 informes una a una, con la maqueta al lado; todo lo que pide una segunda cuenta (chat en vivo entre dos, directos que Thiago no ve, notas privadas); Conexiones con claves reales (Meta, Claude, ChatGPT).
 
 **Para decidir (Cristian):**
 1. Campana: el número baja al pulsar «Marcar todo como leído» (maqueta), no al abrirla (plan).
-2. `nuevaTarea(pre, alCrear?)`: A añadió un segundo parámetro opcional. G podría usarlo para enlazar el acuerdo de una daily con su tarea (hoy lo hace buscando por título).
+2. ~~`nuevaTarea(pre, alCrear?)`~~ Resuelto el 13 nov: se queda. Dailys lo usa para enlazar el acuerdo con su tarea (el apaño por título hacía caer la pantalla en un bucle).
 3. Colores escritos tal cual en la portada de Inicio y la tarjeta del lanzamiento (B): sin token en `globals.css` para ellos.
-4. Datos de prueba que no llevan PRUEBA-: 3 notificaciones a José y 1 línea de actividad en M1. ¿Se borran?
+4. ~~Datos de prueba sin PRUEBA-~~ Cristian, 13 nov: se dejan (3 notificaciones a José y 1 línea de actividad en M1).
+5. Hay una foto de perfil de Cristian subida en `fotos/<id>/foto.jpg` que no subió Claude: ¿la subiste tú?
 
-**Diferencias con la maqueta conocidas (pequeñas):** la tarjeta no cuenta comentarios; las tareas que se repiten (M3, M5) no crean la siguiente al pasar a «Hecho»; no sale «Hola, Cristian» al entrar; la pestaña activa del departamento se ve con poco contraste en modo claro; las pestañas del departamento ocupan 3 filas a 375 px; las contraseñas no van en vivo (se recargan al abrir la pestaña); el chat no pone el chip «Tarea M10» en un mensaje pasado a tarea.
+**Diferencias con la maqueta conocidas (pequeñas):** la tarjeta no cuenta comentarios; las tareas que se repiten (M3, M5) no crean la siguiente al pasar a «Hecho»; no sale «Hola, Cristian» al entrar; la pestaña activa del departamento se ve con poco contraste en modo claro; las pestañas del departamento ocupan 3 filas a 375 px; en Lanzamientos arriba pone «empieza en 11 días» y en el resumen «10 días y 17 h»; las contraseñas no van en vivo (se recargan al abrir la pestaña); el chat no pone el chip «Tarea M10» en un mensaje pasado a tarea.
