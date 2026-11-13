@@ -627,7 +627,7 @@ test("trozos parte menciones y códigos de tarea, y no interpreta HTML", () =>
 - Usa: `useColeccion` (`daily`, `config_dailys`, `sop`), `nuevaTarea` (hueco de A), `tipoDe`, `urlSegura`.
 - Produce: `tocaDaily(iso: string, cfg: ConfigDailys): boolean`, `horaDaily(iso: string, cfg: ConfigDailys): string`.
 
-- [ ] **Paso 1: Test que falla.**
+- [x] **Paso 1: Test que falla.**
 
 ```ts
 const cfg = { hora: "09:30", canceladas: ["2026-11-17"], horas: { "2026-11-18": "11:00" }, extras: [] };
@@ -642,11 +642,11 @@ test("la hora de un día suelto manda sobre la fija", () => {
 });
 ```
 
-- [ ] **Paso 2:** FALLA. **Paso 3:** escribir `dailys.ts` (maqueta 2481-2483). → verde.
-- [ ] **Paso 4: Dailys** (2480-2598): calendario con la hora fija, cambiar o cancelar un día, llamadas extra, «Subir daily» (enlace, duración, quién estuvo, resumen, acuerdos) y «Pasar a tarea». El botón «Transcribir con Claude · próximamente» se queda igual, sin función.
-- [ ] **Paso 5: SOPs** (2242-2300): filtro por departamento, buscador, ficha con pasos, «Subir SOP». **Skills de Claude:** la lista fija de 6 de la maqueta (877-884), que ya está en `constantes` como `SKILLS` (Tarea 1).
-- [ ] **Paso 6: Comprobar:** subir una daily con un enlace de Loom y 2 acuerdos; pasar uno a tarea y verla en su tablero; subir un SOP con 3 pasos.
-- [ ] **Paso 7:** `git commit -m "feat: dailys y sops"`
+- [x] **Paso 2:** FALLA. **Paso 3:** escribir `dailys.ts` (maqueta 2481-2483). → verde.
+- [x] **Paso 4: Dailys** (2480-2598): calendario con la hora fija, cambiar o cancelar un día, llamadas extra, «Subir daily» (enlace, duración, quién estuvo, resumen, acuerdos) y «Pasar a tarea». El botón «Transcribir con Claude · próximamente» se queda igual, sin función.
+- [x] **Paso 5: SOPs** (2242-2300): filtro por departamento, buscador, ficha con pasos, «Subir SOP». **Skills de Claude:** la lista fija de 6 de la maqueta (877-884), que ya está en `constantes` como `SKILLS` (Tarea 1).
+- [x] **Paso 6: Comprobar** (queda como lista en el informe del agente G; lo hace el coordinador en la Tarea 11): subir una daily con un enlace de Loom y 2 acuerdos; pasar uno a tarea y verla en su tablero; subir un SOP con 3 pasos.
+- [x] **Paso 7:** `git commit -m "feat: dailys y sops"`
 
 ### Tarea H: Administración, perfil, conexiones y métricas
 
