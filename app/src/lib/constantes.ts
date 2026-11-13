@@ -34,7 +34,7 @@ export const SECCIONES: Seccion[] = [
   ...(Object.entries(DEPARTAMENTOS) as [Departamento, (typeof DEPARTAMENTOS)[Departamento]][]).map(([d, x]) => ({
     k: "dep-" + d, n: x.nombre, i: x.icono, dept: d, g: "deps", ruta: "/departamento/" + d,
   })),
-  { k: "sistemas", n: "Sistemas", i: "layout-grid", g: "deps", ruta: "/sistemas" },
+  { k: "sistemas", n: "Sistemas", i: "layout-grid", g: "sistemas", ruta: "/sistemas" }, // suelta, debajo de Fulfillment (Cristian, 13 nov)
   { k: "chat", n: "Chat", i: "message-square", g: "equipo", ruta: "/chat" },
   { k: "dailys", n: "Dailys", i: "video", g: "equipo", ruta: "/dailys" },
   { k: "sops", n: "SOPs y procesos", i: "book-open", g: "equipo", ruta: "/sops" },
@@ -44,7 +44,7 @@ export const SECCIONES: Seccion[] = [
   { k: "admin", n: "Administración", i: "shield-check", soloAdmin: true, g: "admin", ruta: "/admin" },
 ];
 // [grupo, título] (sin título = no se puede plegar)
-export const GRUPOS: [string, string][] = [["principal", ""], ["deps", "Departamentos"], ["rec", ""], ["equipo", "Equipo"], ["admin", ""]];
+export const GRUPOS: [string, string][] = [["principal", ""], ["deps", "Departamentos"], ["sistemas", ""], ["rec", ""], ["equipo", "Equipo"], ["admin", ""]];
 
 // Las 48 métricas de la maqueta: [nombre, unidad ("" | "$" | "%"), sentido ("" = más es mejor | "inv" | "neutro")]
 export type DefMetrica = [nombre: string, unidad: "" | "$" | "%", sentido: "" | "inv" | "neutro"];
