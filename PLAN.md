@@ -562,7 +562,7 @@ test("las 4 fases de un lanzamiento del 24 al 27 nov", () =>
 - Usa: `useColeccion` (`landing`, `sistema`, `carpeta_recurso`), `<Documentos>` (hueco de C), `cifrar`, `descifrar`, `sesion`, cliente `admin`.
 - Produce: las 4 acciones de `contracts/servidor-y-conexiones.md` y `puedeVer(clave: ClavePersona, quienVe: ClavePersona[]): boolean`.
 
-- [ ] **Paso 1: Tests que fallan.**
+- [x] **Paso 1: Tests que fallan.**
 
 ```ts
 test("puedeVer", () => {
@@ -584,11 +584,11 @@ test("en la base queda cifrada", async () =>
 test("Cristian la recupera igual", async () => expect((await comoCristian(() => verClave(id))).dato).toBe("S3creta!"));
 ```
 
-- [ ] **Paso 2:** FALLAN. **Paso 3:** escribir `src/lib/claves.ts`. → verde el unitario.
-- [ ] **Paso 4: Las 4 pestañas** (2765-2845): carpetas por pestaña con «Mover a»; Landings con vista previa; Sistemas con «Abrir»; Contraseñas con ojo (pide `verClave` al pulsar) y copiar; Documentos monta `<Documentos>`.
-- [ ] **Paso 5: Formularios nuevos** (no están en la maqueta, RF-016): añadir y editar landing (nombre, etiqueta, enlace, variantes), sistema (nombre, descripción, color, quién tiene acceso, enlace) y contraseña (servicio, usuario, contraseña, quién la ve). Con `<Modal>`, `campo` y `etiqueta-campo`.
-- [ ] **Paso 6: Comprobar** el punto 4 de `quickstart.md`.
-- [ ] **Paso 7:** `git commit -m "feat: recursos y contraseñas cifradas"`
+- [x] **Paso 2:** FALLAN. **Paso 3:** escribir `src/lib/claves.ts`. → verde el unitario.
+- [x] **Paso 4: Las 4 pestañas** (2765-2845): carpetas por pestaña con «Mover a»; Landings con vista previa; Sistemas con «Abrir»; Contraseñas con ojo (pide `verClave` al pulsar) y copiar; Documentos monta `<Documentos>`.
+- [x] **Paso 5: Formularios nuevos** (no están en la maqueta, RF-016): añadir y editar landing (nombre, etiqueta, enlace, variantes), sistema (nombre, descripción, color, quién tiene acceso, enlace) y contraseña (servicio, usuario, contraseña, quién la ve). Con `<Modal>`, `campo` y `etiqueta-campo`.
+- [x] **Paso 6: Comprobar** el punto 4 de `quickstart.md`. (Sin navegador en la tanda: queda como lista en el informe del agente E; lo hace el coordinador en la Tarea 11.)
+- [x] **Paso 7:** `git commit -m "feat: recursos y contraseñas cifradas"`
 
 ### Tarea F: Chat
 
