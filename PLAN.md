@@ -600,7 +600,7 @@ test("Cristian la recupera igual", async () => expect((await comoCristian(() => 
 - Usa: tablas `mensajes` y `lecturas`, `usePerfiles`, `useSinLeer` y `marcarLeido` (Tarea 1; marcar leído siempre con `marcarLeido`), `dmId`, `mencionados` y `nuevaTarea` (huecos de A), `notificar`.
 - Produce: `useMensajes(canal: string): { mensajes: Mensaje[]; enviar(texto: string, respondeA?: string): Promise<void>; reaccionar(id: string, r: "visto" | "hecho" | "ok"): Promise<void> }`; `canalesDe(yo: ClavePersona): string[]`, `trozos(texto: string): Trozo[]`.
 
-- [ ] **Paso 1: Test que falla.**
+- [x] **Paso 1: Test que falla.**
 
 ```ts
 test("canalesDe: los 6 canales y mis 2 directos", () =>
@@ -612,10 +612,10 @@ test("trozos parte menciones y códigos de tarea, y no interpreta HTML", () =>
   ]));
 ```
 
-- [ ] **Paso 2:** FALLA. **Paso 3:** escribir `chat.ts`. → verde.
-- [ ] **Paso 4: Chat** (2418-2478): lista de canales y directos con contador, mensajes con hora, hilos, reacciones, menciones, «Pasar a tarea», y marcar leído al abrir el canal. En vivo. Cada `Trozo` se pinta como texto de React.
-- [ ] **Paso 5: Comprobar** con tres cuentas: mensaje en #general aparece en la otra sin recargar y sube el contador del menú; el directo Cristian-José no lo ve Thiago; escribir `<img src=x onerror=alert(1)>` se ve como texto.
-- [ ] **Paso 6:** `git commit -m "feat: chat en vivo"`
+- [x] **Paso 2:** FALLA. **Paso 3:** escribir `chat.ts`. → verde.
+- [x] **Paso 4: Chat** (2418-2478): lista de canales y directos con contador, mensajes con hora, hilos, reacciones, menciones, «Pasar a tarea», y marcar leído al abrir el canal. En vivo. Cada `Trozo` se pinta como texto de React.
+- [ ] **Paso 5: Comprobar** (sin hacer: sin `npm run dev` en los agentes; lo hace el coordinador en la Tarea 11) con tres cuentas: mensaje en #general aparece en la otra sin recargar y sube el contador del menú; el directo Cristian-José no lo ve Thiago; escribir `<img src=x onerror=alert(1)>` se ve como texto.
+- [x] **Paso 6:** `git commit -m "feat: chat en vivo"`
 
 ### Tarea G: Dailys y SOPs
 
