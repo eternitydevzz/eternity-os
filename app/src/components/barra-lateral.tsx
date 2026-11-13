@@ -60,7 +60,7 @@ export function BarraLateral({ abierto, alCerrar }: { abierto: boolean; alCerrar
         <Image src="/marca/eternity.png" alt="" width={36} height={36} className="rounded-[9px]" />
         <div><b>Eternity OS</b><div className="text-[13px] text-texto-3">Gestión del equipo</div></div>
       </div>
-      <nav className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 [scrollbar-color:var(--borde-fuerte)_transparent] [scrollbar-width:thin]">
+      <nav className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
         {GRUPOS.map(([g, nombre]) => {
           const items = SECCIONES.filter((s) => s.g === g && (!s.soloAdmin || yo.es_admin));
           const visible = !plegados[g];

@@ -200,14 +200,12 @@ body,
   }
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+/* Sin barras de desplazamiento visibles (Cristian, 13 nov 2026); se sigue desplazando con rueda, trackpad o dedo */
+* {
+  scrollbar-width: none;
 }
-::-webkit-scrollbar-thumb {
-  background: var(--borde-fuerte);
-  border-radius: 999px;
-  border: 2px solid var(--fondo);
+::-webkit-scrollbar {
+  display: none;
 }
 
 /* Accesibilidad: quien pide menos transparencia (ajuste del sistema) ve superficies sólidas */
