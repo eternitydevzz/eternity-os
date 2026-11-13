@@ -1,0 +1,11 @@
+.maqueta-*.html
+maestria.png
+node_modules
+.next
+.vercel
+.env*
+!.env.example
+app/scripts/salida/
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
