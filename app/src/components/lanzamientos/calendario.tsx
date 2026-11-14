@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Check, ChevronLeft, ChevronRight, Clapperboard, MessageCircle, Plus, Smartphone, Trash2, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Check, ChevronLeft, ChevronRight, Clapperboard, FileText, MessageCircle, Plus, Smartphone, Trash2, Upload, X, type LucideIcon } from "lucide-react";
 import { Modal } from "@/components/modal";
 import { toast } from "@/components/toasts";
 import { TONOS } from "@/components/ui";
@@ -9,7 +9,8 @@ import { Vacio } from "@/components/vacio";
 import type { useColeccion } from "@/lib/datos/coleccion";
 import { usePerfiles } from "@/lib/datos/perfiles";
 import { corto, isoDe } from "@/lib/formato";
-import type { CanalPieza, ClavePersona, Elemento, Lanzamiento, Pieza } from "@/lib/tipos";
+import { navegador } from "@/lib/supabase/navegador";
+import type { CanalPieza, ClavePersona, Elemento, Lanzamiento, MediaPieza, Pieza } from "@/lib/tipos";
 import { enRango, type Fase } from "./fases";
 
 // Calendario de piezas de un lanzamiento (maqueta 2045-2047, 2113-2183)
@@ -259,12 +260,19 @@ export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzam
   }
 
   return (
-    <Modal titulo={id ? "Pieza del calendario" : "Nueva pieza"} onCerrar={onCerrar}>
-      <form noValidate onSubmit={guardar}>
+    <Modal titulo={id ? "Pieza del calendario" : "Nueva pieza"} onCerrar={onCerrar} ancho="max-w-4xl">
+      <form noValidate onSubmit={guardar} className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-x-6 max-[820px]:grid-cols-1">
+        {/* Lo importante de una pieza: el copy y el flyer, audio o vídeo (Cristian, 14 nov) */}
+        <div className="max-[820px]:order-2">
+          <label className={ETIQUETA} htmlFor="z-copy">Texto o copy</label>
+          <textarea className="campo min-h-[260px] text-[15px] leading-relaxed" id="z-copy" rows={12} value={z.copy} onChange={(e) => cambia({ copy: e.target.value })} placeholder="El mensaje, el guion o la idea" />
+          <MediaDePieza media={z.media ?? []} alCambiar={(media) => cambia({ media })} />
+        </div>
+        <div>
         <label className={ETIQUETA} htmlFor="z-t">Título *</label>
         <input className="campo" id="z-t" autoFocus value={z.t} onChange={(e) => cambia({ t: e.target.value })} placeholder="Por ejemplo: Recordatorio de la clase" />
         {error && <div className={ERROR} role="alert">Escribe un título.</div>}
-        <div className="grid grid-cols-2 gap-3 max-[820px]:grid-cols-1">
+        <div className="grid grid-cols-2 gap-3">
           <div>
             <label className={ETIQUETA} htmlFor="z-c">Canal</label>
             <select className="campo" id="z-c" value={z.canal} onChange={(e) => cambia({ canal: e.target.value as CanalPieza })}>
@@ -292,14 +300,74 @@ export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzam
           <option value="">Sin estado</option>
           {(Object.keys(EST_P) as (keyof typeof EST_P)[]).map((k) => <option key={k} value={k}>{EST_P[k]}</option>)}
         </select>
-        <label className={ETIQUETA} htmlFor="z-copy">Texto o copy (opcional)</label>
-        <textarea className="campo" id="z-copy" rows={4} value={z.copy} onChange={(e) => cambia({ copy: e.target.value })} placeholder="El mensaje, el guion o la idea" />
-        <div className="mt-5 flex flex-wrap gap-2">
+        </div>
+        <div className="col-span-full mt-5 flex flex-wrap gap-2 max-[820px]:order-3">
           {actual && <button type="button" className="btn-secundario" onClick={() => void quitar()}><Trash2 className="h-4 w-4" />Quitar</button>}
           <button type="button" className="btn-secundario ml-auto" onClick={onCerrar}>Cancelar</button>
           <button className="btn-primario" type="submit">Guardar</button>
         </div>
       </form>
     </Modal>
+  );
+}
+
+const MEDIA_MAX = 10 * 1024 * 1024; // tope del cajón `archivos`
+const tipoDeArchivo = (f: File): MediaPieza["tipo"] =>
+  f.type.startsWith("image/") ? "imagen" : f.type.startsWith("audio/") ? "audio" : f.type.startsWith("video/") ? "video" : "archivo";
+
+// Flyer, audio o vídeo de la pieza: se sube al cajón privado y se ve con enlaces firmados de 1 hora.
+// shortcut: lo que se sube y luego se quita (o se cancela la ventana) se queda en el cajón; limpiar si ocupa mucho.
+function MediaDePieza({ media, alCambiar }: { media: MediaPieza[]; alCambiar: (m: MediaPieza[]) => void }) {
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const [subiendo, setSubiendo] = useState(false);
+  const archivo = useRef<HTMLInputElement>(null);
+  const rutas = media.map((m) => m.ruta).join("|");
+
+  useEffect(() => {
+    const faltan = rutas ? rutas.split("|") : [];
+    if (!faltan.length) return;
+    let vivo = true;
+    void navegador().storage.from("archivos").createSignedUrls(faltan, 3600).then(({ data }) => {
+      if (vivo && data) setUrls(Object.fromEntries(data.filter((x) => x.signedUrl && x.path).map((x) => [x.path as string, x.signedUrl as string])));
+    });
+    return () => { vivo = false; };
+  }, [rutas]);
+
+  const subir = async (f: File) => {
+    if (f.size > MEDIA_MAX) return toast("El archivo pasa de 10 MB", { tipo: "error" });
+    setSubiendo(true);
+    const ruta = `adjuntos/piezas/${Date.now()}-${f.name.replace(/[^\w.\-]+/g, "_")}`;
+    const { error } = await navegador().storage.from("archivos").upload(ruta, f);
+    setSubiendo(false);
+    if (error) return toast("No se pudo subir el archivo. Inténtalo de nuevo.", { tipo: "error" });
+    alCambiar([...media, { nombre: f.name, ruta, tipo: tipoDeArchivo(f) }]);
+  };
+
+  return (
+    <div>
+      <div className={ETIQUETA}>Flyer, audio o vídeo</div>
+      <div className="space-y-2.5">
+        {media.map((m, i) => (
+          <div key={m.ruta} className="relative overflow-hidden rounded-[14px] border border-borde bg-panel-2">
+            {/* eslint-disable-next-line @next/next/no-img-element -- enlace firmado y temporal del cajón privado: next/image no aplica */}
+            {m.tipo === "imagen" && urls[m.ruta] && <img src={urls[m.ruta]} alt={m.nombre} className="max-h-[320px] w-full object-contain" />}
+            {m.tipo === "video" && urls[m.ruta] && <video src={urls[m.ruta]} controls className="max-h-[320px] w-full" />}
+            {m.tipo === "audio" && urls[m.ruta] && <audio src={urls[m.ruta]} controls className="w-full p-2" />}
+            <div className="flex items-center gap-2 px-3 py-2 text-[13px] text-texto-2">
+              <FileText className="h-3.5 w-3.5 shrink-0 text-texto-3" />
+              {urls[m.ruta] ? <a href={urls[m.ruta]} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate hover:underline">{m.nombre}</a> : <span className="min-w-0 flex-1 truncate">{m.nombre}</span>}
+              <button type="button" onClick={() => alCambiar(media.filter((_, j) => j !== i))} aria-label={`Quitar ${m.nombre}`} title="Quitar"
+                className="grid h-6 w-6 place-items-center rounded-full text-texto-3 hover:bg-mal-suave hover:text-mal"><X className="h-3.5 w-3.5" /></button>
+            </div>
+          </div>
+        ))}
+        <button type="button" disabled={subiendo} onClick={() => archivo.current?.click()}
+          className="flex w-full items-center justify-center gap-2 rounded-[14px] border border-dashed border-borde-fuerte px-3 py-4 text-[13.5px] font-semibold text-texto-2 hover:bg-panel-2 hover:text-texto disabled:opacity-60">
+          <Upload className="h-4 w-4" />{subiendo ? "Subiendo…" : "Subir flyer, audio o vídeo (hasta 10 MB)"}
+        </button>
+        <input ref={archivo} type="file" hidden accept="image/*,audio/*,video/*,.pdf"
+          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void subir(f); }} />
+      </div>
+    </div>
   );
 }

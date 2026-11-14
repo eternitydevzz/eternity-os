@@ -2,7 +2,7 @@
 // Ficha de una tarea (maqueta 1434-1530). Montada una sola vez en (panel)/layout.tsx; cualquiera la abre con abrirTarea(id).
 // Cada cambio guarda solo ese campo (cambiarTarea) y lo apunta en la actividad (registrar).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Calendar, Check, FileText, Layers, Link2, Lock, LockOpen, Paperclip, Plus, Rocket, Repeat, Send, Upload, X } from "lucide-react";
+import { Calendar, Check, FileText, GripVertical, Layers, Link2, Lock, LockOpen, Paperclip, Plus, Rocket, Repeat, Send, Upload, X } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Icono } from "@/components/icono";
 import { Portal } from "@/components/portal";
@@ -274,7 +274,16 @@ type Guardar = (c: Partial<Tarea>, txt: string) => Promise<boolean>;
 function Subtareas({ t, guardar }: { t: Tarea; guardar: Guardar }) {
   const [nueva, setNueva] = useState("");
   const [arrastrada, setArrastrada] = useState<number | null>(null);
+  const [editando, setEditando] = useState<number | null>(null);
   const campo = useRef<HTMLInputElement>(null);
+  // Cambiar el nombre: Enter o salir del campo guarda; Esc deja el de antes
+  const renombrar = (j: number, v: string) => {
+    setEditando(null);
+    const n = v.trim();
+    const antes = t.subtareas[j]?.n;
+    if (!n || n === antes) return;
+    void guardar({ subtareas: t.subtareas.map((x, i) => (i === j ? { ...x, n } : x)) }, `cambió la subtarea «${antes}» por «${n}»`);
+  };
   const soltar = (hasta: number) => {
     if (arrastrada === null || arrastrada === hasta) return setArrastrada(null);
     const xs = moverEn(t.subtareas, arrastrada, hasta);
@@ -309,18 +318,30 @@ function Subtareas({ t, guardar }: { t: Tarea; guardar: Guardar }) {
         </>
       )}
       {t.subtareas.map((s, j) => (
-        <label key={j} className={`group flex cursor-pointer items-center gap-2.5 border-b border-borde py-[5px] ${arrastrada === j ? "opacity-40" : ""}`}
-          draggable title="Arrastra para cambiar el orden"
-          onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; setArrastrada(j); }}
+        <div key={j} className={`group flex items-center gap-2 border-b border-borde py-[5px] ${arrastrada === j ? "opacity-40" : ""}`}
           onDragOver={(e) => { if (arrastrada !== null) e.preventDefault(); }}
-          onDrop={(e) => { e.preventDefault(); soltar(j); }}
-          onDragEnd={() => setArrastrada(null)}>
-          <input type="checkbox" checked={s.hecha}
+          onDrop={(e) => { e.preventDefault(); soltar(j); }}>
+          {/* Asa para ordenar arrastrando */}
+          <span draggable title="Arrastra para cambiar el orden" aria-hidden="true"
+            onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; setArrastrada(j); }}
+            onDragEnd={() => setArrastrada(null)}
+            className="-ml-1 cursor-grab text-texto-3 opacity-40 hover:opacity-100 group-hover:opacity-70">
+            <GripVertical className="h-4 w-4" />
+          </span>
+          <input type="checkbox" checked={s.hecha} aria-label={`Hecha: ${s.n}`}
             onChange={(e) => void guardar({ subtareas: t.subtareas.map((x, i) => (i === j ? { ...x, hecha: e.target.checked } : x)) }, `${e.target.checked ? "completó" : "reabrió"} «${s.n}»`)} />
-          <span className={`flex-1 ${s.hecha ? "text-texto-3 line-through" : ""}`}>{s.n}</span>
+          {editando === j ? (
+            <input autoFocus className="min-w-0 flex-1 rounded-md border border-primario bg-transparent px-1.5 py-0.5 text-texto outline-none" defaultValue={s.n}
+              aria-label={`Nombre nuevo de la subtarea ${s.n}`} maxLength={200} autoComplete="off"
+              onKeyDown={(e) => { if (e.key === "Enter") renombrar(j, e.currentTarget.value); if (e.key === "Escape") { e.stopPropagation(); setEditando(null); } }}
+              onBlur={(e) => renombrar(j, e.currentTarget.value)} />
+          ) : (
+            <button type="button" onClick={() => setEditando(j)} title="Pulsa para cambiar el nombre"
+              className={`min-w-0 flex-1 cursor-text text-left ${s.hecha ? "text-texto-3 line-through" : ""}`}>{s.n}</button>
+          )}
           <button type="button" className={claseMini} aria-label={`Borrar la subtarea ${s.n}`} title="Borrar subtarea"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); quitar(j); }}><X className="h-[15px] w-[15px]" /></button>
-        </label>
+            onClick={() => quitar(j)}><X className="h-[15px] w-[15px]" /></button>
+        </div>
       ))}
       <div className="flex items-center gap-2 py-[9px] text-texto-3">
         <button type="button" onClick={anadir} aria-label="Añadir la subtarea" title="Añadir subtarea"><Plus className="h-4 w-4" /></button>

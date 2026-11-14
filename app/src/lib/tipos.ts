@@ -27,7 +27,9 @@ export type Carpeta = { n: string; color: Color; d: Departamento };
 export type Evento = { tipo: "nota" | "evento"; t: string; f: string; hora?: string; q: ClavePersona[]; d: Departamento };
 export type Lanzamiento = { n: string; ini: string; fin: string; nota: string };
 export type CanalPieza = "historias" | "reels" | "whatsapp";
-export type Pieza = { l: string; canal: CanalPieza; f: string; hora: string; t: string; q: ClavePersona | ""; est: "" | "idea" | "preparada" | "publicada"; copy: string };
+export type Pieza = { l: string; canal: CanalPieza; f: string; hora: string; t: string; q: ClavePersona | ""; est: "" | "idea" | "preparada" | "publicada"; copy: string; media?: MediaPieza[] };
+// Flyer, audio o vídeo de una pieza: ruta en el cajón privado `archivos` (adjuntos/piezas/…)
+export type MediaPieza = { nombre: string; ruta: string; tipo: "imagen" | "audio" | "video" | "archivo" };
 export type CheckLanzamiento = { l: string; f: string; n: string; q: ClavePersona; hecha: boolean };
 export type Acuerdo = { t: string; q: ClavePersona; tarea: string };
 export type Daily = { f: string; dur: string; q: ClavePersona[]; tipo: "loom" | "video" | "drive"; url: string; resumen: string; acuerdos: Acuerdo[] };
