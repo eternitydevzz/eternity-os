@@ -9,6 +9,7 @@ import { DEPARTAMENTOS } from "@/lib/constantes";
 import { useColeccion } from "@/lib/datos/coleccion";
 import { useTareas } from "@/lib/datos/tareas";
 import { normalizar } from "@/lib/formato";
+import { moverEn } from "@/lib/orden";
 import type { Departamento, Subareas as DatosSubareas, Tarea } from "@/lib/tipos";
 
 // Subáreas editables del departamento (maqueta 1787-1823, 1841-1844): elegir, crear, renombrar y borrar.
@@ -33,6 +34,14 @@ export function Subareas({ d, todas, sub, alElegir }: { d: Departamento; todas: 
   const [nueva, setNueva] = useState(false);
   const [editando, setEditando] = useState<string | null>(null);
   const [borrando, setBorrando] = useState<string | null>(null);
+  const [arrastrada, setArrastrada] = useState<number | null>(null);
+  // Ordenar arrastrando: el orden se guarda para los 3 (Cristian, 14 nov)
+  const soltar = (hasta: number) => {
+    if (arrastrada === null || arrastrada === hasta) return setArrastrada(null);
+    const xs = moverEn(nombres, arrastrada, hasta);
+    setArrastrada(null);
+    guardarNombres(xs).catch(() => toast("No se pudo cambiar el orden.", { tipo: "error" }));
+  };
 
   const guardarNombres = async (xs: string[]) => {
     if (!fila) return toast("No se encuentran las subáreas de este departamento.", { tipo: "error" });
@@ -111,7 +120,12 @@ export function Subareas({ d, todas, sub, alElegir }: { d: Departamento; todas: 
             onBlur={(e) => void renombrar(s, e.currentTarget.value)}
           />
         ) : (
-          <button key={s} className={claseSub(sub === s)} aria-pressed={sub === s} onClick={() => alElegir(s)}>
+          <button key={s} className={`${claseSub(sub === s)} ${s !== "todas" ? "cursor-grab" : ""} ${arrastrada !== null && nombres[arrastrada] === s ? "opacity-40" : ""}`} aria-pressed={sub === s} onClick={() => alElegir(s)}
+            draggable={s !== "todas"} title={s !== "todas" ? "Arrastra para cambiar el orden" : undefined}
+            onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; setArrastrada(nombres.indexOf(s)); }}
+            onDragOver={(e) => { if (arrastrada !== null && s !== "todas") e.preventDefault(); }}
+            onDrop={(e) => { e.preventDefault(); soltar(nombres.indexOf(s)); }}
+            onDragEnd={() => setArrastrada(null)}>
             {s === "todas" ? "Todas" : s}
             <span className={`text-[11px] ${sub === s ? "text-primario" : "text-texto-3"}`}>{s === "todas" ? todas.length : todas.filter((t) => t.subarea === s).length}</span>
           </button>

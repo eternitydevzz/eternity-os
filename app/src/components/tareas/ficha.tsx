@@ -16,6 +16,7 @@ import { useColeccion } from "@/lib/datos/coleccion";
 import { usePerfiles } from "@/lib/datos/perfiles";
 import { useTareas } from "@/lib/datos/tareas";
 import { corto, urlSegura } from "@/lib/formato";
+import { moverEn } from "@/lib/orden";
 import { notificar } from "@/lib/notificar";
 import { navegador } from "@/lib/supabase/navegador";
 import type { Actividad, Adjunto, ClavePersona, Estado, Lanzamiento, Perfil, Subareas, Tarea } from "@/lib/tipos";
@@ -272,7 +273,14 @@ type Guardar = (c: Partial<Tarea>, txt: string) => Promise<boolean>;
 
 function Subtareas({ t, guardar }: { t: Tarea; guardar: Guardar }) {
   const [nueva, setNueva] = useState("");
+  const [arrastrada, setArrastrada] = useState<number | null>(null);
   const campo = useRef<HTMLInputElement>(null);
+  const soltar = (hasta: number) => {
+    if (arrastrada === null || arrastrada === hasta) return setArrastrada(null);
+    const xs = moverEn(t.subtareas, arrastrada, hasta);
+    setArrastrada(null);
+    void guardar({ subtareas: xs }, "cambió el orden de las subtareas");
+  };
   const hechas = t.subtareas.filter((s) => s.hecha).length;
   const pct = t.subtareas.length ? Math.round((hechas / t.subtareas.length) * 100) : 0;
   const anadir = () => {
@@ -301,7 +309,12 @@ function Subtareas({ t, guardar }: { t: Tarea; guardar: Guardar }) {
         </>
       )}
       {t.subtareas.map((s, j) => (
-        <label key={j} className="group flex cursor-pointer items-center gap-2.5 border-b border-borde py-[5px]">
+        <label key={j} className={`group flex cursor-pointer items-center gap-2.5 border-b border-borde py-[5px] ${arrastrada === j ? "opacity-40" : ""}`}
+          draggable title="Arrastra para cambiar el orden"
+          onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; setArrastrada(j); }}
+          onDragOver={(e) => { if (arrastrada !== null) e.preventDefault(); }}
+          onDrop={(e) => { e.preventDefault(); soltar(j); }}
+          onDragEnd={() => setArrastrada(null)}>
           <input type="checkbox" checked={s.hecha}
             onChange={(e) => void guardar({ subtareas: t.subtareas.map((x, i) => (i === j ? { ...x, hecha: e.target.checked } : x)) }, `${e.target.checked ? "completó" : "reabrió"} «${s.n}»`)} />
           <span className={`flex-1 ${s.hecha ? "text-texto-3 line-through" : ""}`}>{s.n}</span>

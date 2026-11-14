@@ -20,7 +20,7 @@ export type TipoElemento = "subareas" | "sop" | "documento" | "carpeta" | "event
 
 // Un tipo de `datos` por cada TipoElemento (data-model.md; mismos campos que la maqueta)
 export type Color = "primario" | "oro" | "morado" | "ok" | "mal" | "aviso";
-export type Subareas = { d: Departamento; nombres: string[] };
+export type Subareas = { d: Departamento; nombres: string[]; pestanas?: string[] }; // pestanas: orden de las pestañas del departamento
 export type Sop = { n: string; d: Departamento; q: ClavePersona; tipo: "loom" | "video" | "drive"; url: string; dur: string; rev: string; pasos: string[] };
 export type Documento = { n: string; d: Departamento; q: ClavePersona; url: string; act: string; c?: string; fav?: boolean };
 export type Carpeta = { n: string; color: Color; d: Departamento };
