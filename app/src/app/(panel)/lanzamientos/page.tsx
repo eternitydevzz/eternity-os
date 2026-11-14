@@ -56,6 +56,14 @@ export default function Pagina() {
   const total = ts.length + checks.length + pz.length;
   const esCal = pest === "calendario" || CANALES.includes(pest);
   const elegirFase = (i: number | null) => setIFase(i);
+  // Si una pieza se crea o se mueve a un día fuera de la fase elegida, se quita el filtro para que se vea
+  // (antes se guardaba y se quedaba oculta: parecía que no se había creado; Cristian, 14 nov)
+  const verSiFuera = (dia?: string) => { if (fase && dia && !enRango(fase, dia)) setIFase(null); };
+  const colPVista: typeof colP = {
+    ...colP,
+    crear: async (d) => { const r = await colP.crear(d); verSiFuera(d.f); return r; },
+    cambiar: async (id, c) => { await colP.cambiar(id, c); verSiFuera(c.f); },
+  };
 
   return (
     <div>
@@ -98,12 +106,18 @@ export default function Pagina() {
         })}
       </div>
 
+      {fase && pest !== "tareas" && (
+        <div className="-mt-2 mb-5 flex flex-wrap items-center gap-2 rounded-[14px] border border-oro/40 bg-oro-suave px-3.5 py-2.5 text-[13.5px] font-semibold text-oro" role="status">
+          Solo ves la fase «{fase[0]}» ({fase[1] ? `${corto(fase[1])} – ${corto(fase[2])}` : `hasta el ${corto(fase[2])}`}). Lo de otros días está oculto, no borrado.
+          <button type="button" className="btn-secundario ml-auto px-3 py-1 text-[12.5px]" onClick={() => elegirFase(null)}>Ver todo</button>
+        </div>
+      )}
       {pest === "resumen" && (
         <Resumen L={L} pz={pz} pzF={pzF} nTareas={ts.length} hechos={hechos} total={total} fase={fase} alAbrir={abrirPieza} alPestana={alPestana} />
       )}
       {esCal && (
         // La clave hace que al cambiar de lanzamiento, fase o pestaña el mes vuelva al de la fase o al del inicio
-        <CalendarioLanz key={`${L.id}-${iFase}-${pest}`} L={L} piezas={pz} col={colP} fijo={pest === "calendario" ? undefined : (pest as CanalPieza)} fase={fase} alAbrir={abrirPieza} />
+        <CalendarioLanz key={`${L.id}-${iFase}-${pest}`} L={L} piezas={pz} col={colPVista} fijo={pest === "calendario" ? undefined : (pest as CanalPieza)} fase={fase} alAbrir={abrirPieza} />
       )}
       {pest === "checklist" && <Checklist L={L} checks={checks} fase={fase} col={colC} />}
       {pest === "tareas" && (
@@ -118,7 +132,7 @@ export default function Pagina() {
               <button type="button" className="btn-secundario px-3 py-[7px] text-[12.5px]" onClick={() => nuevaTarea({ lanzamiento_id: L.id })}><Plus className="h-4 w-4" />Nueva tarea</button>} />}
         </>
       )}
-      {pieza && <VentanaPieza key={pieza.id ?? "nueva"} L={L} col={colP} id={pieza.id} pre={pieza.pre} onCerrar={() => setPieza(null)} />}
+      {pieza && <VentanaPieza key={pieza.id ?? "nueva"} L={L} col={colPVista} id={pieza.id} pre={pieza.pre} onCerrar={() => setPieza(null)} />}
     </div>
   );
 }
