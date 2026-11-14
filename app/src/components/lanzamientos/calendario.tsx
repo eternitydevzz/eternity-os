@@ -30,7 +30,8 @@ export const ERROR = "mt-1.5 text-[12.5px] font-semibold text-mal";
 const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const BT_CAL = "inline-flex min-h-7 items-center gap-[5px] rounded-lg border px-[9px] py-[5px] text-xs font-semibold [&_svg]:h-[13px] [&_svg]:w-[13px]";
 const p2 = (n: number) => String(n).padStart(2, "0");
-const porHora = (a: Elemento<Pieza>, b: Elemento<Pieza>) => (a.datos.hora || "").localeCompare(b.datos.hora || "");
+// Por hora; las que no tienen hora, al final
+const porHora = (a: Elemento<Pieza>, b: Elemento<Pieza>) => (a.datos.hora || "99").localeCompare(b.datos.hora || "99");
 const fallo = (texto = "No se pudo guardar. Revisa la conexión.") => toast(texto, { tipo: "error" });
 
 export type AbrirPieza = (id: string | null, pre?: Partial<Pieza>) => void;
