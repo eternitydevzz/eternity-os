@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto · Pieza con varios mensajes</title>
+<style>
+  :root {
+    --fondo: #0f0709; --panel: rgb(64 22 30 / 0.48); --panel-2: rgb(90 34 44 / 0.4); --ventana: #1c0b10;
+    --borde: rgb(255 255 255 / 0.09); --borde-fuerte: rgb(255 255 255 / 0.16);
+    --texto: #fbeff1; --texto-2: #d9c2c7; --texto-3: #a08890;
+    --primario: #d24a56; --primario-suave: #30101a; --ok: #3ccf7a; --ok-suave: #0f2a1d; --oro: #e5ac35; --morado: #a07cf5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: var(--texto);
+    background: radial-gradient(60% 50% at 15% 10%, rgb(163 33 44 / .35), transparent 70%), radial-gradient(50% 40% at 90% 90%, rgb(123 26 34 / .45), transparent 70%), var(--fondo);
+    display: grid; place-items: center; padding: 32px 16px;
+  }
+  .nota-boceto { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); background: #e5ac35; color: #2a2210; font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 999px; }
+  .ventana { width: min(1020px, 100%); background: var(--ventana); border: 1px solid var(--borde); border-radius: 28px; padding: 26px 28px; box-shadow: 0 20px 60px rgb(0 0 0 / .5); }
+  .cab { display: flex; align-items: center; margin-bottom: 20px; }
+  .cab h2 { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -.01em; }
+  .x { margin-left: auto; color: var(--texto-3); font-size: 26px; line-height: 1; cursor: pointer; }
+  .rejilla { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 26px; }
+  .etq { display: block; font-size: 13px; font-weight: 600; color: var(--texto-2); margin: 0 0 7px; }
+  .campo { width: 100%; background: var(--panel-2); border: 1px solid var(--borde); color: var(--texto); border-radius: 14px; padding: 12px 15px; font-size: 16px; font-family: inherit; outline: none; }
+  .campo:focus { border-color: var(--primario); box-shadow: 0 0 0 3px rgb(210 74 86 / .18); }
+  .titulo { font-size: 18px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--borde); background: var(--panel); color: var(--texto-2); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .chip:hover { border-color: var(--borde-fuerte); color: var(--texto); }
+  .chip.wsp { color: var(--ok); background: var(--ok-suave); border-color: rgb(60 207 122 / .25); }
+  .chip svg { width: 15px; height: 15px; }
+  textarea.campo { min-height: 270px; resize: vertical; line-height: 1.6; font-size: 15.5px; }
+  .subir { margin-top: 14px; border: 1.5px dashed var(--borde-fuerte); border-radius: 14px; padding: 18px; text-align: center; color: var(--texto-2); font-weight: 600; font-size: 14px; cursor: pointer; }
+  .subir:hover { background: var(--panel); color: var(--texto); }
+  .lado { background: var(--panel); border: 1px solid var(--borde); border-radius: 20px; padding: 16px; align-self: start; }
+  .lado-cab { display: flex; align-items: baseline; margin-bottom: 12px; }
+  .lado-cab b { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-2); }
+  .lado-cab span { margin-left: auto; font-size: 12px; color: var(--texto-3); }
+  .msg { border: 1px solid var(--borde); border-radius: 14px; margin-bottom: 8px; background: rgb(255 255 255 / .02); overflow: hidden; }
+  .msg.on { border-color: var(--primario); background: var(--primario-suave); }
+  .msg-cab { display: flex; align-items: center; gap: 9px; padding: 11px 12px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .flecha { color: var(--texto-3); transition: transform .2s; display: inline-block; }
+  .msg.on .flecha { transform: rotate(90deg); color: var(--primario); }
+  .num { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; background: var(--ok-suave); color: var(--ok); flex-shrink: 0; }
+  .hora { margin-left: auto; font-size: 12.5px; color: var(--texto-3); font-weight: 500; }
+  .msg-cuerpo { padding: 0 12px 12px 43px; font-size: 13px; color: var(--texto-2); line-height: 1.5; }
+  .msg-cuerpo .flyer { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--oro); }
+  .mas { width: 100%; margin-top: 4px; padding: 12px; border-radius: 14px; border: 1.5px dashed rgb(210 74 86 / .5); background: transparent; color: var(--primario); font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; }
+  .mas:hover { background: var(--primario-suave); }
+  .pie { display: flex; gap: 10px; margin-top: 24px; }
+  .btn { padding: 12px 20px; border-radius: 14px; border: 1px solid var(--borde-fuerte); background: var(--panel-2); color: var(--texto); font-weight: 600; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .btn.prim { background: var(--primario); border-color: transparent; color: #fff; box-shadow: 0 6px 20px rgb(163 33 44 / .35); }
+  .btn.peligro { color: #f06292; border-color: rgb(240 98 146 / .4); }
+  @media (max-width: 760px) { .rejilla { grid-template-columns: 1fr; } .lado { order: -1; } }
+</style>
+</head>
+<body>
+<div class="nota-boceto">Boceto · se puede pulsar: mensajes de la derecha y «Añadir mensaje»</div>
+
+<div class="ventana" role="dialog" aria-label="Pieza del calendario">
+  <div class="cab"><h2>Pieza del calendario</h2><span class="x" aria-hidden="true">×</span></div>
+
+  <div class="rejilla">
+    <!-- Izquierda: el mensaje que se edita -->
+    <div>
+      <label class="etq" for="t">Título *</label>
+      <input class="campo titulo" id="t" value="Clase 2">
+
+      <div class="chips">
+        <span class="chip wsp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>WhatsApp ▾</span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>25 nov ▾</span>
+        <span class="chip" id="chip-hora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>18:30</span> ▾</span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Sin asignar ▾</span>
+        <span class="chip">Sin estado ▾</span>
+      </div>
+
+      <label class="etq" for="copy">Texto o copy</label>
+      <textarea class="campo" id="copy"></textarea>
+
+      <div class="subir">⇪ &nbsp;Subir flyer, audio o vídeo (hasta 10 MB)</div>
+    </div>
+
+    <!-- Derecha: todos los mensajes de ese día -->
+    <aside class="lado" aria-label="Mensajes del día">
+      <div class="lado-cab"><b>Mensajes del 25 nov</b><span id="cuenta"></span></div>
+      <div id="lista"></div>
+      <button class="mas" id="mas">+ Añadir mensaje</button>
+    </aside>
+  </div>
+
+  <div class="pie">
+    <button class="btn peligro">🗑 Quitar</button>
+    <button class="btn" style="margin-left:auto">Cancelar</button>
+    <button class="btn prim">Guardar</button>
+  </div>
+</div>
+
+<script>
+  const msgs = [
+    { t: "Recordatorio clase 2", h: "10:00", c: "Buenos días 👋 Esta tarde a las 19:00 tienes la clase 2. Apúntalo en el calendario.", f: "" },
+    { t: "Clase 2", h: "18:30", c: "En media hora empezamos la clase 2 🔥\n\nEntra con este enlace: https://…\n\nHoy vemos cómo cerrar tu primer cliente.", f: "flyer-clase-2.png" },
+    { t: "Última llamada", h: "18:55", c: "En 5 minutos empezamos. ¡Te esperamos dentro!", f: "" },
+  ];
+  let abierto = 1;
+  const $ = (id) => document.getElementById(id);
+  function cargar(i) {
+    const m = msgs[i];
+    $("t").value = m.t; $("copy").value = m.c; $("chip-hora").querySelector("span").textContent = m.h || "Sin hora";
+  }
+  function pintar() {
+    $("cuenta").textContent = msgs.length + (msgs.length === 1 ? " mensaje" : " mensajes");
+    $("lista").innerHTML = "";
+    msgs.forEach((m, i) => {
+      const d = document.createElement("div");
+      d.className = "msg" + (i === abierto ? " on" : "");
+      const cab = document.createElement("div");
+      cab.className = "msg-cab";
+      cab.innerHTML = `<span class="flecha">›</span><span class="num">${i + 1}</span><span></span><span class="hora">${m.h || "—"}</span>`;
+      cab.children[2].textContent = m.t;
+      cab.onclick = () => { abierto = i; cargar(i); pintar(); };
+      d.appendChild(cab);
+      if (i === abierto) {
+        const c = document.createElement("div");
+        c.className = "msg-cuerpo";
+        c.textContent = (m.c || "Sin copy todavía").slice(0, 90) + ((m.c || "").length > 90 ? "…" : "");
+        if (m.f) { const f = document.createElement("div"); f.className = "flyer"; f.textContent = "🖼 " + m.f; c.appendChild(f); }
+        d.appendChild(c);
+      }
+      $("lista").appendChild(d);
+    });
+  }
+  $("mas").onclick = () => { msgs.push({ t: "Mensaje " + (msgs.length + 1), h: "", c: "", f: "" }); abierto = msgs.length - 1; cargar(abierto); pintar(); $("t").focus(); $("t").select(); };
+  $("t").oninput = (e) => { msgs[abierto].t = e.target.value; pintar(); };
+  $("copy").oninput = (e) => { msgs[abierto].c = e.target.value; pintar(); };
+  cargar(abierto); pintar();
+</script>
+</body>
+</html>

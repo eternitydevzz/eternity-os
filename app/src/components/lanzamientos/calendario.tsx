@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Check, ChevronLeft, ChevronRight, Clapperboard, FileText, MessageCircle, Plus, Smartphone, StickyNote, Trash2, Upload, X, type LucideIcon } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, CircleDot, Clapperboard, Clock, FileText, MessageCircle, Plus, Smartphone, StickyNote, Trash2, Upload, UserRound, X, type LucideIcon } from "lucide-react";
 import { Modal } from "@/components/modal";
 import { toast } from "@/components/toasts";
 import { TONOS } from "@/components/ui";
@@ -226,31 +226,55 @@ export function CalendarioLanz({ L, piezas, col, fijo, fase, alAbrir }: {
   );
 }
 
-// Ventana de una pieza: nueva o para cambiarla (maqueta 2084-2104)
+// Ventana de una pieza (boceto aprobado por Cristian, 14 nov): a la izquierda el mensaje que se edita
+// (título, datos en una fila, copy y flyer); a la derecha todos los mensajes de ese día, para pasar de uno a otro o añadir más.
+const piezaNueva = (L: Elemento<Lanzamiento>, f: string, canal: CanalPieza, pre?: Partial<Pieza>): Pieza =>
+  ({ l: L.id, canal, f, hora: "", t: "", q: "", est: "", copy: "", ...pre });
+const CHIP = "inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-borde bg-panel px-3 text-[13.5px] font-semibold text-texto-2 focus-within:border-primario hover:border-borde-fuerte hover:text-texto";
+const CONTROL_CHIP = "cursor-pointer appearance-none bg-transparent font-semibold outline-none";
+
 export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzamiento>; col: Col<Pieza>; id: string | null; pre?: Partial<Pieza>; onCerrar: () => void }) {
   const { perfiles } = usePerfiles();
-  const actual = id ? col.items.find((x) => x.id === id) : undefined;
-  const [z, setZ] = useState<Pieza>(() => actual?.datos ?? { l: L.id, canal: "historias", f: isoDe(new Date()), hora: "", t: "", q: "", est: "", copy: "", ...pre });
+  const [idAct, setIdAct] = useState<string | null>(id);
+  const actual = idAct ? col.items.find((x) => x.id === idAct) : undefined;
+  const [z, setZ] = useState<Pieza>(() => col.items.find((x) => x.id === id)?.datos ?? piezaNueva(L, isoDe(new Date()), "historias", pre));
   const [error, setError] = useState(false);
   const cambia = (c: Partial<Pieza>) => setZ((v) => ({ ...v, ...c }));
+  const vacia = !idAct && !z.t.trim() && !z.copy.trim() && !z.media?.length;
 
-  async function guardar(e: FormEvent) {
-    e.preventDefault();
+  // Guarda el mensaje que se está editando (solo lo que cambia). false si falta el título o falla.
+  async function persistir(): Promise<boolean> {
+    if (vacia) return true;
     const t = z.t.trim();
-    if (!t) { setError(true); return document.getElementById("z-t")?.focus(); }
+    if (!t) { setError(true); document.getElementById("z-t")?.focus(); return false; }
     const datos: Pieza = { ...z, t, copy: z.copy.trim() };
-    onCerrar();
     try {
       if (actual) {
         // Solo lo que cambia: si otro toca otro campo a la vez, no se pisa
         const cambios = Object.fromEntries(Object.entries(datos).filter(([k, v]) => actual.datos[k as keyof Pieza] !== v)) as Partial<Pieza>;
         if (Object.keys(cambios).length) await col.cambiar(actual.id, cambios);
-        toast("Guardado");
       } else {
-        await col.crear(datos);
-        toast(`${CANALES_L[datos.canal].n}: «${t}» añadida`);
+        const hecha = await col.crear(datos);
+        setIdAct(hecha.id);
+        toast(`${CANALES_L[datos.canal].n}: «${t}» añadida`, { deshacer: () => void col.borrar(hecha.id).catch(() => fallo("No se pudo deshacer.")) });
       }
-    } catch { fallo(); }
+      setError(false);
+      return true;
+    } catch { fallo(); return false; }
+  }
+
+  async function guardar(e: FormEvent) {
+    e.preventDefault();
+    if (await persistir()) onCerrar();
+  }
+
+  // Pasar a otro mensaje del día (o a uno nuevo): antes se guarda el que está abierto
+  async function ir(destino: Elemento<Pieza> | null) {
+    if (!(await persistir())) return;
+    setIdAct(destino?.id ?? null);
+    setZ(destino ? destino.datos : piezaNueva(L, z.f, z.canal === "nota" ? "whatsapp" : z.canal));
+    setError(false);
+    if (!destino) setTimeout(() => document.getElementById("z-t")?.focus(), 30);
   }
 
   async function quitar() {
@@ -262,48 +286,87 @@ export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzam
     } catch { fallo("No se pudo quitar. Revisa la conexión."); }
   }
 
+  const delDia = col.items.filter((x) => x.datos.l === L.id && x.datos.f === z.f).sort(porHora);
+  const canal = CANALES_L[z.canal];
+
   return (
-    <Modal titulo={id ? "Pieza del calendario" : "Nueva pieza"} onCerrar={onCerrar} ancho="max-w-4xl">
-      <form noValidate onSubmit={guardar} className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-x-6 max-[820px]:grid-cols-1">
-        {/* Lo importante de una pieza: el copy y el flyer, audio o vídeo (Cristian, 14 nov) */}
+    <Modal titulo={idAct ? "Pieza del calendario" : "Nueva pieza"} onCerrar={onCerrar} ancho="max-w-5xl">
+      <form noValidate onSubmit={guardar} className="grid grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-x-6 max-[820px]:grid-cols-1">
         <div className="max-[820px]:order-2">
+          <label className={ETIQUETA} htmlFor="z-t">Título *</label>
+          <input className="campo !text-[17px] !font-semibold" id="z-t" autoFocus value={z.t} onChange={(e) => cambia({ t: e.target.value })} placeholder="Por ejemplo: Recordatorio de la clase" />
+          {error && <div className={ERROR} role="alert">Escribe un título.</div>}
+
+          {/* Los datos del mensaje en una fila de botones pequeños */}
+          <div className="mb-1 mt-3 flex flex-wrap gap-2">
+            <label className={`${CHIP} ${canal.tono} !border-transparent`}>
+              <canal.Ico className="h-[15px] w-[15px]" aria-hidden="true" />
+              <select className={CONTROL_CHIP} aria-label="Canal" value={z.canal} onChange={(e) => cambia({ canal: e.target.value as CanalPieza })}>
+                {(Object.keys(CANALES_L) as CanalPieza[]).map((k) => <option key={k} value={k}>{CANALES_L[k].n}</option>)}
+              </select>
+            </label>
+            <label className={CHIP}>
+              <CalendarDays className="h-[15px] w-[15px]" aria-hidden="true" />
+              <input type="date" className={CONTROL_CHIP} aria-label="Día" value={z.f} onChange={(e) => e.target.value && cambia({ f: e.target.value })} />
+            </label>
+            <label className={CHIP}>
+              <Clock className="h-[15px] w-[15px]" aria-hidden="true" />
+              <input type="time" className={CONTROL_CHIP} aria-label="Hora (opcional)" value={z.hora} onChange={(e) => cambia({ hora: e.target.value })} />
+            </label>
+            <label className={CHIP}>
+              <UserRound className="h-[15px] w-[15px]" aria-hidden="true" />
+              <select className={CONTROL_CHIP} aria-label="Responsable (opcional)" value={z.q} onChange={(e) => cambia({ q: e.target.value as ClavePersona | "" })}>
+                <option value="">Sin asignar</option>
+                {(Object.keys(perfiles) as ClavePersona[]).map((k) => <option key={k} value={k}>{perfiles[k].nombre}</option>)}
+              </select>
+            </label>
+            <label className={CHIP}>
+              <CircleDot className="h-[15px] w-[15px]" aria-hidden="true" />
+              <select className={CONTROL_CHIP} aria-label="Estado (opcional)" value={z.est} onChange={(e) => cambia({ est: e.target.value as Pieza["est"] })}>
+                <option value="">Sin estado</option>
+                {(Object.keys(EST_P) as (keyof typeof EST_P)[]).map((k) => <option key={k} value={k}>{EST_P[k]}</option>)}
+              </select>
+            </label>
+          </div>
+
           <label className={ETIQUETA} htmlFor="z-copy">Texto o copy</label>
-          <textarea className="campo min-h-[260px] text-[15px] leading-relaxed" id="z-copy" rows={12} value={z.copy} onChange={(e) => cambia({ copy: e.target.value })} placeholder="El mensaje, el guion o la idea" />
+          <textarea className="campo min-h-[270px] text-[15px] leading-relaxed" id="z-copy" rows={12} value={z.copy} onChange={(e) => cambia({ copy: e.target.value })} placeholder="El mensaje, el guion o la idea" />
           <MediaDePieza media={z.media ?? []} alCambiar={(media) => cambia({ media })} />
         </div>
-        <div>
-        <label className={ETIQUETA} htmlFor="z-t">Título *</label>
-        <input className="campo" id="z-t" autoFocus value={z.t} onChange={(e) => cambia({ t: e.target.value })} placeholder="Por ejemplo: Recordatorio de la clase" />
-        {error && <div className={ERROR} role="alert">Escribe un título.</div>}
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className={ETIQUETA} htmlFor="z-c">Canal</label>
-            <select className="campo" id="z-c" value={z.canal} onChange={(e) => cambia({ canal: e.target.value as CanalPieza })}>
-              {(Object.keys(CANALES_L) as CanalPieza[]).map((k) => <option key={k} value={k}>{CANALES_L[k].n}</option>)}
-            </select>
+
+        {/* Todos los mensajes de ese día, de cualquier canal */}
+        <aside className="self-start rounded-[20px] border border-borde bg-panel p-4 max-[820px]:order-1 max-[820px]:mb-2" aria-label={`Mensajes del ${corto(z.f)}`}>
+          <div className="mb-3 flex items-baseline">
+            <span className="titulo-seccion">Mensajes del {corto(z.f)}</span>
+            <span className="ml-auto text-xs text-texto-3">{delDia.length + (idAct ? 0 : 1)}</span>
           </div>
-          <div>
-            <label className={ETIQUETA} htmlFor="z-f">Día *</label>
-            <input type="date" className="campo" id="z-f" value={z.f} onChange={(e) => e.target.value && cambia({ f: e.target.value })} />
-          </div>
-          <div>
-            <label className={ETIQUETA} htmlFor="z-h">Hora (opcional)</label>
-            <input type="time" className="campo" id="z-h" value={z.hora} onChange={(e) => cambia({ hora: e.target.value })} />
-          </div>
-          <div>
-            <label className={ETIQUETA} htmlFor="z-q">Responsable (opcional)</label>
-            <select className="campo" id="z-q" value={z.q} onChange={(e) => cambia({ q: e.target.value as ClavePersona | "" })}>
-              <option value="">Sin asignar</option>
-              {(Object.keys(perfiles) as ClavePersona[]).map((k) => <option key={k} value={k}>{perfiles[k].nombre}</option>)}
-            </select>
-          </div>
-        </div>
-        <label className={ETIQUETA} htmlFor="z-e">Estado (opcional)</label>
-        <select className="campo" id="z-e" value={z.est} onChange={(e) => cambia({ est: e.target.value as Pieza["est"] })}>
-          <option value="">Sin estado</option>
-          {(Object.keys(EST_P) as (keyof typeof EST_P)[]).map((k) => <option key={k} value={k}>{EST_P[k]}</option>)}
-        </select>
-        </div>
+          {[...delDia.map((x) => ({ id: x.id as string | null, d: x.id === idAct ? z : x.datos, el: x })), ...(idAct ? [] : [{ id: null, d: z, el: null }])].map((m, i) => {
+            const on = m.id === idAct;
+            const C = CANALES_L[m.d.canal];
+            return (
+              <div key={m.id ?? "nuevo"} className={`mb-2 overflow-hidden rounded-[14px] border ${on ? "border-primario bg-primario-suave" : "border-borde"}`}>
+                <button type="button" onClick={() => { if (!on) void ir(m.el); }} aria-expanded={on}
+                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm font-semibold">
+                  <ChevronRight className={`h-4 w-4 shrink-0 transition-transform ${on ? "rotate-90 text-primario" : "text-texto-3"}`} aria-hidden="true" />
+                  <span className={`grid h-[22px] w-[22px] shrink-0 place-items-center rounded-md text-[11px] ${C.tono}`}>{i + 1}</span>
+                  <span className="min-w-0 flex-1 truncate">{m.d.t || "Mensaje nuevo"}</span>
+                  <span className="text-xs font-medium text-texto-3">{m.d.hora || "—"}</span>
+                </button>
+                {on && (
+                  <div className="px-3 pb-3 pl-[42px] text-[13px] leading-normal text-texto-2">
+                    {m.d.copy ? (m.d.copy.length > 90 ? m.d.copy.slice(0, 90) + "…" : m.d.copy) : <span className="text-texto-3">Sin copy todavía</span>}
+                    {!!m.d.media?.length && <div className="mt-1.5 text-xs text-oro">{m.d.media.map((x) => x.nombre).join(" · ")}</div>}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <button type="button" onClick={() => void ir(null)}
+            className="mt-1 w-full rounded-[14px] border border-dashed border-primario/50 px-3 py-3 text-sm font-bold text-primario hover:bg-primario-suave">
+            <Plus className="mr-1 inline h-4 w-4" aria-hidden="true" />Añadir mensaje
+          </button>
+        </aside>
+
         <div className="col-span-full mt-5 flex flex-wrap gap-2 max-[820px]:order-3">
           {actual && <button type="button" className="btn-secundario" onClick={() => void quitar()}><Trash2 className="h-4 w-4" />Quitar</button>}
           <button type="button" className="btn-secundario ml-auto" onClick={onCerrar}>Cancelar</button>
