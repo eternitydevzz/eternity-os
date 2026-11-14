@@ -77,10 +77,19 @@ function useBorrarRapido() {
   const { borrarTarea } = useTareas();
   return (t: Tarea) => {
     quitarDePantalla("tareas", t.id);
+    let borrada = false;
     const temporizador = setTimeout(() => {
-      borrarTarea(t.id).catch(() => { ponerEnPantalla("tareas", t); toast("No se pudo borrar la tarea.", { tipo: "error" }); });
+      borrada = true;
+      borrarTarea(t.id).catch(() => { borrada = false; ponerEnPantalla("tareas", t); toast("No se pudo borrar la tarea.", { tipo: "error" }); });
     }, 5500);
-    toast(`${t.id} borrada`, { deshacer: () => { clearTimeout(temporizador); ponerEnPantalla("tareas", t); } });
+    toast(`${t.id} borrada`, {
+      deshacer: () => {
+        clearTimeout(temporizador);
+        ponerEnPantalla("tareas", t);
+        // Con Ctrl+Z más tarde, la tarea ya se borró de la base: se vuelve a crear con los mismos datos (los comentarios no vuelven)
+        if (borrada) void navegador().from("tareas").insert(t).then(({ error }) => { if (error) toast("No se pudo recuperar la tarea.", { tipo: "error" }); });
+      },
+    });
   };
 }
 

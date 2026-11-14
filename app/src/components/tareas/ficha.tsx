@@ -17,6 +17,7 @@ import { usePerfiles } from "@/lib/datos/perfiles";
 import { useTareas } from "@/lib/datos/tareas";
 import { corto, urlSegura } from "@/lib/formato";
 import { moverEn } from "@/lib/orden";
+import { apuntar } from "@/lib/deshacer";
 import { notificar } from "@/lib/notificar";
 import { navegador } from "@/lib/supabase/navegador";
 import type { Actividad, Adjunto, ClavePersona, Estado, Lanzamiento, Perfil, Subareas, Tarea } from "@/lib/tipos";
@@ -87,8 +88,10 @@ function Contenido({ t, cambiarTarea, cerrar }: { t: Tarea; cambiarTarea: (id: s
   const dep = DEPARTAMENTOS[t.departamento];
   const [abrirBloq, setAbrirBloq] = useState(false);
 
-  // Guarda solo ese campo y lo apunta en la actividad
-  const guardar = useCallback(async (cambios: Partial<Tarea>, txt: string) => {
+  // Guarda solo ese campo y lo apunta en la actividad. Además lo apunta en la pila de Ctrl+Z / ⌘Z
+  // (sin aviso); `deshacible = false` en lo que ya trae su propio «Deshacer» o es un deshacer.
+  const guardar = useCallback(async (cambios: Partial<Tarea>, txt: string, deshacible = true) => {
+    const antes = Object.fromEntries(Object.keys(cambios).map((k) => [k, t[k as keyof Tarea]])) as Partial<Tarea>;
     try {
       await cambiarTarea(t.id, cambios);
     } catch {
@@ -96,8 +99,12 @@ function Contenido({ t, cambiarTarea, cerrar }: { t: Tarea; cambiarTarea: (id: s
       return false;
     }
     registrar(txt).catch(() => {});
+    if (deshacible) apuntar(`${t.id}: ${txt}`, () => {
+      cambiarTarea(t.id, antes).then(() => registrar(`deshizo: ${txt}`).catch(() => {}))
+        .catch(() => toast("No se pudo deshacer.", { tipo: "error" }));
+    });
     return true;
-  }, [cambiarTarea, registrar, t.id]);
+  }, [cambiarTarea, registrar, t]);
 
   const avisar = (para: ClavePersona[], icono: string, tono: string, titulo: string) =>
     notificar(para, { icono, tono, titulo, detalle: `${t.id} · ${dep.nombre}`, enlace: `/departamento/${t.departamento}` }).catch(() => {});
@@ -269,7 +276,7 @@ function TextoEditable({ valor, alGuardar, etiqueta, className, unaLinea, vacio 
   );
 }
 
-type Guardar = (c: Partial<Tarea>, txt: string) => Promise<boolean>;
+type Guardar = (c: Partial<Tarea>, txt: string, deshacible?: boolean) => Promise<boolean>;
 
 function Subtareas({ t, guardar }: { t: Tarea; guardar: Guardar }) {
   const [nueva, setNueva] = useState("");
@@ -300,8 +307,8 @@ function Subtareas({ t, guardar }: { t: Tarea; guardar: Guardar }) {
   };
   const quitar = (j: number) => {
     const x = t.subtareas[j];
-    void guardar({ subtareas: t.subtareas.filter((_, i) => i !== j) }, `borró la subtarea «${x.n}»`).then((ok) => {
-      if (ok) toast(`Subtarea «${x.n}» borrada`, { deshacer: () => void guardar({ subtareas: t.subtareas }, `recuperó la subtarea «${x.n}»`) });
+    void guardar({ subtareas: t.subtareas.filter((_, i) => i !== j) }, `borró la subtarea «${x.n}»`, false).then((ok) => {
+      if (ok) toast(`Subtarea «${x.n}» borrada`, { deshacer: () => void guardar({ subtareas: t.subtareas }, `recuperó la subtarea «${x.n}»`, false) });
     });
   };
   return (
@@ -416,8 +423,8 @@ function Adjuntos({ t, guardar }: { t: Tarea; guardar: Guardar }) {
   };
   const quitar = (j: number) => {
     const x = t.adjuntos[j];
-    void guardar({ adjuntos: t.adjuntos.filter((_, i) => i !== j) }, `quitó el archivo «${x.nombre}»`).then((ok) => {
-      if (ok) toast(`Archivo «${x.nombre}» quitado de la tarea`, { deshacer: () => void guardar({ adjuntos: t.adjuntos }, `volvió a enlazar «${x.nombre}»`) });
+    void guardar({ adjuntos: t.adjuntos.filter((_, i) => i !== j) }, `quitó el archivo «${x.nombre}»`, false).then((ok) => {
+      if (ok) toast(`Archivo «${x.nombre}» quitado de la tarea`, { deshacer: () => void guardar({ adjuntos: t.adjuntos }, `volvió a enlazar «${x.nombre}»`, false) });
     });
   };
   if (!t.adjuntos.length) return null;
