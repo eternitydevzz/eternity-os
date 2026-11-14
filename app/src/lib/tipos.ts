@@ -10,6 +10,7 @@ export type Tarea = {
   id: string; titulo: string; departamento: Departamento; subarea: string; responsables: ClavePersona[];
   prioridad: 1 | 2 | 3; fecha: string | null; estado: Estado; descripcion: string; bloqueo: string; repeticion: string;
   lanzamiento_id: string | null; subtareas: Subtarea[]; adjuntos: Adjunto[]; actualizado_en: string;
+  orden?: number | null; // orden a mano dentro de su columna (vacío = al final, orden automático)
 };
 export type Actividad = { id: string; tarea_id: string; autor: ClavePersona; tipo: "comentario" | "registro"; texto: string; creado_en: string };
 export type Mensaje = { id: string; canal: string; autor: ClavePersona; texto: string; responde_a: string | null; reacciones: Record<string, ClavePersona[]>; creado_en: string };
