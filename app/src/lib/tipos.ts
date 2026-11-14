@@ -33,8 +33,8 @@ export type Lanzamiento = {
 };
 export type CanalPieza = "historias" | "reels" | "whatsapp" | "nota"; // nota: apunte en el calendario, no se publica
 export type Pieza = { l: string; canal: CanalPieza; f: string; hora: string; t: string; q: ClavePersona | ""; est: "" | "idea" | "preparada" | "publicada"; copy: string; media?: MediaPieza[] };
-// Flyer, audio o vídeo de una pieza: ruta en el cajón privado `archivos` (adjuntos/piezas/…)
-export type MediaPieza = { nombre: string; ruta: string; tipo: "imagen" | "audio" | "video" | "archivo" };
+// Archivo o link de una pieza: ruta en el cajón privado `archivos` (adjuntos/piezas/…); si tipo es "link", ruta es la URL
+export type MediaPieza = { nombre: string; ruta: string; tipo: "imagen" | "audio" | "video" | "archivo" | "link" };
 export type CheckLanzamiento = { l: string; f: string; n: string; q: ClavePersona; hecha: boolean };
 export type Acuerdo = { t: string; q: ClavePersona; tarea: string };
 export type Daily = { f: string; dur: string; q: ClavePersona[]; tipo: "loom" | "video" | "drive"; url: string; resumen: string; acuerdos: Acuerdo[] };

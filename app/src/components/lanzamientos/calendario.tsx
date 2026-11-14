@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { CalendarDays, Check, ChevronLeft, ChevronRight, CircleDot, Clapperboard, Clock, FileText, MessageCircle, Plus, Smartphone, StickyNote, Trash2, Upload, UserRound, X, type LucideIcon } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, CircleDot, Clapperboard, Clock, FileText, Link2, MessageCircle, Plus, Smartphone, StickyNote, Trash2, Upload, UserRound, X, type LucideIcon } from "lucide-react";
 import { Modal } from "@/components/modal";
 import { toast } from "@/components/toasts";
 import { TONOS } from "@/components/ui";
 import { Vacio } from "@/components/vacio";
 import type { useColeccion } from "@/lib/datos/coleccion";
 import { usePerfiles } from "@/lib/datos/perfiles";
-import { corto, isoDe } from "@/lib/formato";
+import { corto, isoDe, urlValida } from "@/lib/formato";
 import { navegador } from "@/lib/supabase/navegador";
 import type { CanalPieza, ClavePersona, Elemento, Lanzamiento, MediaPieza, Pieza } from "@/lib/tipos";
 import { enRango, type Fase } from "./fases";
@@ -405,13 +405,14 @@ const MEDIA_MAX = 10 * 1024 * 1024; // tope del cajón `archivos`
 const tipoDeArchivo = (f: File): MediaPieza["tipo"] =>
   f.type.startsWith("image/") ? "imagen" : f.type.startsWith("audio/") ? "audio" : f.type.startsWith("video/") ? "video" : "archivo";
 
-// Flyer, audio o vídeo de la pieza: se sube al cajón privado y se ve con enlaces firmados de 1 hora.
+// Archivos y links de la pieza: los archivos se suben al cajón privado y se ve con enlaces firmados de 1 hora.
 // shortcut: lo que se sube y luego se quita (o se cancela la ventana) se queda en el cajón; limpiar si ocupa mucho.
 function MediaDePieza({ media, alCambiar }: { media: MediaPieza[]; alCambiar: (m: MediaPieza[]) => void }) {
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [subiendo, setSubiendo] = useState(false);
+  const [link, setLink] = useState<{ url: string; nombre: string } | null>(null);
   const archivo = useRef<HTMLInputElement>(null);
-  const rutas = media.map((m) => m.ruta).join("|");
+  const rutas = media.filter((m) => m.tipo !== "link").map((m) => m.ruta).join("|");
 
   useEffect(() => {
     const faltan = rutas ? rutas.split("|") : [];
@@ -433,9 +434,16 @@ function MediaDePieza({ media, alCambiar }: { media: MediaPieza[]; alCambiar: (m
     alCambiar([...media, { nombre: f.name, ruta, tipo: tipoDeArchivo(f) }]);
   };
 
+  const anadirLink = () => {
+    const url = urlValida(link?.url ?? "");
+    if (!url) return toast("Ese link no vale: tiene que ser https://…", { tipo: "error" });
+    alCambiar([...media, { nombre: link?.nombre.trim() || url.replace(/^https:\/\//, ""), ruta: url, tipo: "link" }]);
+    setLink(null);
+  };
+
   return (
     <div>
-      <div className={ETIQUETA}>Flyer, audio o vídeo</div>
+      <div className={ETIQUETA}>Archivos y links</div>
       <div className="space-y-2.5">
         {media.map((m, i) => (
           <div key={m.ruta} className="relative overflow-hidden rounded-[14px] border border-borde bg-panel-2">
@@ -444,18 +452,37 @@ function MediaDePieza({ media, alCambiar }: { media: MediaPieza[]; alCambiar: (m
             {m.tipo === "video" && urls[m.ruta] && <video src={urls[m.ruta]} controls className="max-h-[320px] w-full" />}
             {m.tipo === "audio" && urls[m.ruta] && <audio src={urls[m.ruta]} controls className="w-full p-2" />}
             <div className="flex items-center gap-2 px-3 py-2 text-[13px] text-texto-2">
-              <FileText className="h-3.5 w-3.5 shrink-0 text-texto-3" />
-              {urls[m.ruta] ? <a href={urls[m.ruta]} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate hover:underline">{m.nombre}</a> : <span className="min-w-0 flex-1 truncate">{m.nombre}</span>}
+              {m.tipo === "link" ? <Link2 className="h-3.5 w-3.5 shrink-0 text-texto-3" /> : <FileText className="h-3.5 w-3.5 shrink-0 text-texto-3" />}
+              {m.tipo === "link" ? <a href={m.ruta} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate hover:underline">{m.nombre}</a>
+                : urls[m.ruta] ? <a href={urls[m.ruta]} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate hover:underline">{m.nombre}</a> : <span className="min-w-0 flex-1 truncate">{m.nombre}</span>}
               <button type="button" onClick={() => alCambiar(media.filter((_, j) => j !== i))} aria-label={`Quitar ${m.nombre}`} title="Quitar"
                 className="grid h-6 w-6 place-items-center rounded-full text-texto-3 hover:bg-mal-suave hover:text-mal"><X className="h-3.5 w-3.5" /></button>
             </div>
           </div>
         ))}
-        <button type="button" disabled={subiendo} onClick={() => archivo.current?.click()}
-          className="flex w-full items-center justify-center gap-2 rounded-[14px] border border-dashed border-borde-fuerte px-3 py-4 text-[13.5px] font-semibold text-texto-2 hover:bg-panel-2 hover:text-texto disabled:opacity-60">
-          <Upload className="h-4 w-4" />{subiendo ? "Subiendo…" : "Subir flyer, audio o vídeo (hasta 10 MB)"}
-        </button>
-        <input ref={archivo} type="file" hidden accept="image/*,audio/*,video/*,.pdf"
+        {link && (
+          <div className="flex flex-wrap gap-2 rounded-[14px] border border-borde bg-panel-2 p-2.5">
+            <input className="campo min-w-0 flex-[2_1_200px]" autoFocus type="url" placeholder="https://…" aria-label="Link" value={link.url}
+              onChange={(e) => setLink({ ...link, url: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); anadirLink(); } }} />
+            <input className="campo min-w-0 flex-[1_1_140px]" placeholder="Nombre (opcional)" aria-label="Nombre del link" maxLength={80} value={link.nombre}
+              onChange={(e) => setLink({ ...link, nombre: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); anadirLink(); } }} />
+            <button type="button" className="btn-primario px-3 py-2 text-[13px]" onClick={anadirLink}>Añadir</button>
+            <button type="button" className="btn-secundario px-3 py-2 text-[13px]" onClick={() => setLink(null)}>Cancelar</button>
+          </div>
+        )}
+        <div className="flex gap-2.5 max-[520px]:flex-col">
+          <button type="button" disabled={subiendo} onClick={() => archivo.current?.click()}
+            className="flex flex-1 items-center justify-center gap-2 rounded-[14px] border border-dashed border-borde-fuerte px-3 py-4 text-[13.5px] font-semibold text-texto-2 hover:bg-panel-2 hover:text-texto disabled:opacity-60">
+            <Upload className="h-4 w-4" />{subiendo ? "Subiendo…" : "Subir archivo (hasta 10 MB)"}
+          </button>
+          {!link && (
+            <button type="button" onClick={() => setLink({ url: "", nombre: "" })}
+              className="flex flex-1 items-center justify-center gap-2 rounded-[14px] border border-dashed border-borde-fuerte px-3 py-4 text-[13.5px] font-semibold text-texto-2 hover:bg-panel-2 hover:text-texto">
+              <Link2 className="h-4 w-4" />Añadir link
+            </button>
+          )}
+        </div>
+        <input ref={archivo} type="file" hidden
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void subir(f); }} />
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { dmId, docTipoDe, isoDe, tipoDe, urlSegura } from "@/lib/formato";
+import { dmId, docTipoDe, isoDe, tipoDe, urlSegura, urlValida } from "@/lib/formato";
 
 test("dmId ordena las dos claves", () => expect(dmId("J", "C")).toBe("dm:C-J"));
 test("isoDe", () => expect(isoDe(new Date(2026, 0, 5))).toBe("2026-01-05"));
@@ -21,4 +21,12 @@ test("urlSegura solo deja https", () => {
   expect(urlSegura("https://loom.com/x")).toBe(true);
   expect(urlSegura("javascript:alert(1)")).toBe(false);
   expect(urlSegura("http://x.com")).toBe(false);
+});
+
+test("urlValida: pone https, rechaza lo peligroso y lo que no es un link", () => {
+  expect(urlValida(" canva.com/design/x ")).toBe("https://canva.com/design/x");
+  expect(urlValida("https://drive.google.com/a")).toBe("https://drive.google.com/a");
+  expect(urlValida("javascript:alert(1)")).toBeNull();
+  expect(urlValida("http://x.com")).toBeNull();
+  expect(urlValida("hola")).toBeNull();
 });

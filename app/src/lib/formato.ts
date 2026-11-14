@@ -55,3 +55,10 @@ export const normalizar = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, 
 
 // «1 tarea» / «3 tareas»
 export const cuenta = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
+// Link pegado a mano: si no lleva «https://», se le pone; tiene que pasar urlSegura y tener dominio. URL limpia o null.
+export function urlValida(texto: string): string | null {
+  const s = texto.trim();
+  const url = /^[a-z][\w+.-]*:/i.test(s) ? s : `https://${s}`;
+  return urlSegura(url) && new URL(url).hostname.includes(".") ? new URL(url).href : null;
+}
