@@ -255,6 +255,8 @@ export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzam
         // Solo lo que cambia: si otro toca otro campo a la vez, no se pisa
         const cambios = Object.fromEntries(Object.entries(datos).filter(([k, v]) => actual.datos[k as keyof Pieza] !== v)) as Partial<Pieza>;
         if (Object.keys(cambios).length) await col.cambiar(actual.id, cambios);
+        // Los archivos que se quitaron de la pieza ya guardada se borran del almacén (Cristian, 14 nov)
+        if (cambios.media) borrarDelAlmacen(rutasDeArchivos(actual.datos.media).filter((x) => !rutasDeArchivos(datos.media).includes(x)));
       } else {
         const hecha = await col.crear(datos);
         setIdAct(hecha.id);
@@ -349,7 +351,7 @@ export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzam
 
           <label className={ETIQUETA} htmlFor="z-copy">Texto o copy</label>
           <textarea className="campo min-h-[270px] text-[15px] leading-relaxed" id="z-copy" rows={12} value={z.copy} onChange={(e) => cambia({ copy: e.target.value })} placeholder="El mensaje, el guion o la idea" />
-          <MediaDePieza media={z.media ?? []} alCambiar={(media) => cambia({ media })} />
+          <MediaDePieza media={z.media ?? []} guardadas={rutasDeArchivos(actual?.datos.media)} alCambiar={(media) => cambia({ media })} />
         </div>
 
         {/* Todos los mensajes de ese día, de cualquier canal */}
@@ -402,12 +404,18 @@ export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzam
 }
 
 const MEDIA_MAX = 10 * 1024 * 1024; // tope del cajón `archivos`
+const rutasDeArchivos = (m?: MediaPieza[]) => (m ?? []).filter((x) => x.tipo !== "link").map((x) => x.ruta);
+// shortcut: si el borrado del almacén falla, el archivo se queda (no molesta); solo se avisa en la consola
+const borrarDelAlmacen = (rutas: string[]) => {
+  if (rutas.length) void navegador().storage.from("archivos").remove(rutas).then(({ error }) => { if (error) console.error("[piezas] no se pudo borrar del almacén:", error.message); });
+};
 const tipoDeArchivo = (f: File): MediaPieza["tipo"] =>
   f.type.startsWith("image/") ? "imagen" : f.type.startsWith("audio/") ? "audio" : f.type.startsWith("video/") ? "video" : "archivo";
 
 // Archivos y links de la pieza: los archivos se suben al cajón privado y se ve con enlaces firmados de 1 hora.
-// shortcut: lo que se sube y luego se quita (o se cancela la ventana) se queda en el cajón; limpiar si ocupa mucho.
-function MediaDePieza({ media, alCambiar }: { media: MediaPieza[]; alCambiar: (m: MediaPieza[]) => void }) {
+// Al quitar: si el archivo aún no estaba guardado en la pieza, se borra del almacén al momento; si ya estaba, al guardar.
+// shortcut: lo que se sube y luego se cancela la ventana sin guardar se queda en el almacén.
+function MediaDePieza({ media, guardadas, alCambiar }: { media: MediaPieza[]; guardadas: string[]; alCambiar: (m: MediaPieza[]) => void }) {
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [subiendo, setSubiendo] = useState(false);
   const [link, setLink] = useState<{ url: string; nombre: string } | null>(null);
@@ -455,7 +463,7 @@ function MediaDePieza({ media, alCambiar }: { media: MediaPieza[]; alCambiar: (m
               {m.tipo === "link" ? <Link2 className="h-3.5 w-3.5 shrink-0 text-texto-3" /> : <FileText className="h-3.5 w-3.5 shrink-0 text-texto-3" />}
               {m.tipo === "link" ? <a href={m.ruta} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate hover:underline">{m.nombre}</a>
                 : urls[m.ruta] ? <a href={urls[m.ruta]} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate hover:underline">{m.nombre}</a> : <span className="min-w-0 flex-1 truncate">{m.nombre}</span>}
-              <button type="button" onClick={() => alCambiar(media.filter((_, j) => j !== i))} aria-label={`Quitar ${m.nombre}`} title="Quitar"
+              <button type="button" onClick={() => { alCambiar(media.filter((_, j) => j !== i)); if (m.tipo !== "link" && !guardadas.includes(m.ruta)) borrarDelAlmacen([m.ruta]); }} aria-label={`Quitar ${m.nombre}`} title="Quitar"
                 className="grid h-6 w-6 place-items-center rounded-full text-texto-3 hover:bg-mal-suave hover:text-mal"><X className="h-3.5 w-3.5" /></button>
             </div>
           </div>
