@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cumpleFiltro } from "./almacen";
+import { cumpleFiltro } from "@/lib/datos/almacen";
 
 describe("cumpleFiltro", () => {
   it("sin filtro vale cualquier fila", () => expect(cumpleFiltro("tareas|", { id: "M1" })).toBe(true));
