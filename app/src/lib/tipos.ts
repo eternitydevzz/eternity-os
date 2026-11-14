@@ -26,7 +26,11 @@ export type Sop = { n: string; d: Departamento; q: ClavePersona; tipo: "loom" | 
 export type Documento = { n: string; d: Departamento; q: ClavePersona; url: string; act: string; c?: string; fav?: boolean };
 export type Carpeta = { n: string; color: Color; d: Departamento };
 export type Evento = { tipo: "nota" | "evento"; t: string; f: string; hora?: string; q: ClavePersona[]; d: Departamento };
-export type Lanzamiento = { n: string; ini: string; fin: string; nota: string };
+export type Lanzamiento = {
+  n: string; ini: string; fin: string; nota: string;
+  fases?: [nombre: string, desde: string | null, hasta: string][] | null; // fases a mano (vacío = automáticas)
+  pestanas?: string[] | null; // orden de las pestañas
+};
 export type CanalPieza = "historias" | "reels" | "whatsapp" | "nota"; // nota: apunte en el calendario, no se publica
 export type Pieza = { l: string; canal: CanalPieza; f: string; hora: string; t: string; q: ClavePersona | ""; est: "" | "idea" | "preparada" | "publicada"; copy: string; media?: MediaPieza[] };
 // Flyer, audio o vídeo de una pieza: ruta en el cajón privado `archivos` (adjuntos/piezas/…)

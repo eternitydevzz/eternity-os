@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import {
-  CalendarDays, Check, Circle, CircleDot, Clapperboard, Columns3, Layers, LayoutDashboard, ListChecks, MessageCircle, Plus, Smartphone, type LucideIcon,
+  CalendarDays, Check, Circle, CircleDot, Clapperboard, Columns3, Layers, LayoutDashboard, ListChecks, MessageCircle, Pencil, Plus, Smartphone, type LucideIcon,
 } from "lucide-react";
 import { CalendarioLanz, VentanaPieza } from "@/components/lanzamientos/calendario";
 import { Checklist } from "@/components/lanzamientos/checklist";
-import { enRango, fasesDe } from "@/components/lanzamientos/fases";
+import { EditarFases } from "@/components/lanzamientos/editar-fases";
+import { enRango, fasesDeLanz } from "@/components/lanzamientos/fases";
+import { toast } from "@/components/toasts";
+import { moverEn } from "@/lib/orden";
 import { Resumen } from "@/components/lanzamientos/resumen";
 import { Selector } from "@/components/lanzamientos/selector";
 import { Tablero } from "@/components/tablero";
@@ -34,6 +37,8 @@ export default function Pagina() {
   const [pest, setPest] = useState("resumen");
   const [iFase, setIFase] = useState<number | null>(null);
   const [pieza, setPieza] = useState<{ id: string | null; pre?: Partial<Pieza> } | null>(null);
+  const [editandoFases, setEditandoFases] = useState(false);
+  const [arrastrada, setArrastrada] = useState<number | null>(null);
 
   const hoy = isoDe(new Date());
   const lanzs = [...colL.items].sort((a, b) => a.datos.ini.localeCompare(b.datos.ini));
@@ -47,7 +52,7 @@ export default function Pagina() {
 
   if (!L) return <div className="space-y-5">{titulo}{selector}{!colL.cargando && <Vacio icono="rocket" texto="Sin datos" />}</div>;
 
-  const fases = fasesDe(L.datos.ini, L.datos.fin), fase = iFase == null ? null : fases[iFase];
+  const fases = fasesDeLanz(L.datos), fase = iFase == null ? null : fases[iFase];
   const pz = colP.items.filter((z) => z.datos.l === L.id), checks = colC.items.filter((c) => c.datos.l === L.id);
   const ts = tareas.filter((t) => t.lanzamiento_id === L.id);
   const pzF = fase ? pz.filter((z) => enRango(fase, z.datos.f)) : pz, tsF = fase ? ts.filter((t) => enRango(fase, t.fecha)) : ts;
@@ -56,6 +61,27 @@ export default function Pagina() {
   const total = ts.length + checks.length + pz.length;
   const esCal = pest === "calendario" || CANALES.includes(pest);
   const elegirFase = (i: number | null) => setIFase(i);
+  // Pestañas en el orden guardado en el lanzamiento (para los 3); las que falten, al final
+  const guardadas = L.datos.pestanas ?? [];
+  const pestanas = [...PEST_L].sort((a, b) => {
+    const ia = guardadas.indexOf(a[0]), ib = guardadas.indexOf(b[0]);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+  const soltarPestana = (hasta: number) => {
+    if (arrastrada === null || arrastrada === hasta) return setArrastrada(null);
+    const orden = moverEn(pestanas.map(([k]) => k), arrastrada, hasta);
+    setArrastrada(null);
+    colL.cambiar(L.id, { pestanas: orden }).catch(() => toast("No se pudo cambiar el orden.", { tipo: "error" }));
+  };
+  const guardarFases = (nuevas: Lanzamiento["fases"]) => {
+    const antes = L.datos.fases ?? null;
+    setEditandoFases(false);
+    setIFase(null);
+    colL.cambiar(L.id, { fases: nuevas }).then(
+      () => toast(nuevas ? "Fases guardadas" : "Fases automáticas", { deshacer: () => void colL.cambiar(L.id, { fases: antes }) }),
+      () => toast("No se pudieron guardar las fases.", { tipo: "error" }),
+    );
+  };
   // Si una pieza se crea o se mueve a un día fuera de la fase elegida, se quita el filtro para que se vea
   // (antes se guardaba y se quedaba oculta: parecía que no se había creado; Cristian, 14 nov)
   const verSiFuera = (dia?: string) => { if (fase && dia && !enRango(fase, dia)) setIFase(null); };
@@ -71,11 +97,16 @@ export default function Pagina() {
       {selector}
       <div className="mb-[30px] mt-7 flex flex-wrap items-end gap-2 border-b border-borde">
         <div className="inline-flex flex-wrap gap-2.5" role="tablist">
-          {PEST_L.map(([k, n, I]) => {
+          {pestanas.map(([k, n, I], i) => {
             const on = pest === k;
             return (
               <button key={k} type="button" role="tab" aria-selected={on} onClick={() => setPest(k)}
-                className={`-mb-px flex min-h-9 items-center gap-2 border-b-2 px-1.5 pb-3.5 pt-2.5 text-[15px] font-semibold ${on ? "border-primario text-texto" : "border-transparent text-texto-3 hover:text-texto"}`}>
+                draggable title="Arrastra para cambiar el orden"
+                onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; setArrastrada(i); }}
+                onDragOver={(e) => { if (arrastrada !== null) e.preventDefault(); }}
+                onDrop={(e) => { e.preventDefault(); soltarPestana(i); }}
+                onDragEnd={() => setArrastrada(null)}
+                className={`${arrastrada === i ? "opacity-40" : ""} cursor-grab -mb-px flex min-h-9 items-center gap-2 border-b-2 px-1.5 pb-3.5 pt-2.5 text-[15px] font-semibold ${on ? "border-primario text-texto" : "border-transparent text-texto-3 hover:text-texto"}`}>
                 <I className={`h-[17px] w-[17px] ${on ? "text-primario" : ""}`} aria-hidden="true" />{n}
               </button>
             );
@@ -93,18 +124,25 @@ export default function Pagina() {
         </span>
       </div>
 
-      <div className="-mt-2 mb-6 grid grid-cols-[auto_repeat(4,minmax(0,1fr))] gap-2.5 max-[820px]:grid-cols-2 max-[820px]:gap-1.5" role="group" aria-label="Ver una fase del lanzamiento">
+      <div className="-mt-2 mb-6 grid grid-cols-[auto_repeat(4,minmax(0,1fr))_auto] gap-2.5 max-[820px]:grid-cols-2 max-[820px]:gap-1.5" role="group" aria-label="Ver una fase del lanzamiento">
         <BotonFase sel={iFase == null} onClick={() => elegirFase(null)} Ico={Layers} n="Todo" />
         {fases.map((f, i) => {
           const activa = enRango(f, hoy), pasada = hoy > f[2];
           const cuenta = pz.filter((z) => enRango(f, z.datos.f)).length + ts.filter((t) => enRango(f, t.fecha)).length;
           return (
-            <BotonFase key={f[0]} sel={iFase === i} activa={activa} pasada={pasada} Ico={pasada ? Check : activa ? CircleDot : Circle} n={f[0]}
+            <BotonFase key={i} sel={iFase === i} activa={activa} pasada={pasada} Ico={pasada ? Check : activa ? CircleDot : Circle} n={f[0]}
               rango={f[1] ? `${corto(f[1])} – ${corto(f[2])}` : `hasta el ${corto(f[2])}`} cuenta={cuenta}
               title={`Ver solo lo de «${f[0]}»: ${cuenta} entre piezas y tareas`} onClick={() => elegirFase(iFase === i ? null : i)} />
           );
         })}
+        <button type="button" className="btn-secundario self-center px-2.5 py-2 max-[820px]:col-span-2" title="Cambiar nombre y fechas de las fases"
+          aria-label="Editar fases" onClick={() => setEditandoFases(true)}>
+          <Pencil className="h-4 w-4" aria-hidden="true" /><span className="min-[821px]:sr-only">Editar fases</span>
+        </button>
       </div>
+      {editandoFases && (
+        <EditarFases fases={fases} alGuardar={guardarFases} alAutomaticas={() => guardarFases(null)} onCerrar={() => setEditandoFases(false)} />
+      )}
 
       {fase && pest !== "tareas" && (
         <div className="-mt-2 mb-5 flex flex-wrap items-center gap-2 rounded-[14px] border border-oro/40 bg-oro-suave px-3.5 py-2.5 text-[13.5px] font-semibold text-oro" role="status">

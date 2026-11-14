@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useMemo } from "react";
 import { navegador } from "@/lib/supabase/navegador";
-import { cambiarEnPantalla, useTabla } from "@/lib/datos/almacen";
+import { cambiarEnPantalla, quitarDePantalla, useTabla } from "@/lib/datos/almacen";
 import { guardarCambios } from "@/lib/datos/nucleo";
 import { usePerfiles } from "@/lib/datos/perfiles";
 import type { Elemento, TipoElemento } from "@/lib/tipos";
@@ -40,10 +40,12 @@ export function useColeccion<T>(tipo: TipoElemento, opciones?: { mio?: boolean }
     }
   }, [filas, recargar]);
 
+  // Se quita de la pantalla al momento; si la base falla, vuelve
   const borrar = useCallback(async (id: string) => {
+    quitarDePantalla("elementos", id);
     const { error } = await navegador().from("elementos").delete().eq("id", id);
-    if (error) throw new Error("No se pudo borrar.");
-  }, []);
+    if (error) { await recargar(); throw new Error("No se pudo borrar."); }
+  }, [recargar]);
 
   return { items, cargando, crear, cambiar, borrar };
 }

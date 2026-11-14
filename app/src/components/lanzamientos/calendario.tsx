@@ -289,6 +289,22 @@ export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzam
   }
 
   const delDia = col.items.filter((x) => x.datos.l === L.id && x.datos.f === z.f).sort(porHora);
+
+  // × de la lista: borra al instante (con «Deshacer»). Si es el que se edita, se abre otro del día o uno nuevo.
+  async function borrarMensaje(el: Elemento<Pieza> | null) {
+    const abrirOtro = (sin: string | null) => {
+      const otro = delDia.find((x) => x.id !== sin);
+      setIdAct(otro?.id ?? null);
+      setZ(otro ? otro.datos : piezaNueva(L, z.f, z.canal === "nota" ? "whatsapp" : z.canal));
+      setError(false);
+    };
+    if (!el) { if (delDia.length) abrirOtro(null); else onCerrar(); return; } // el nuevo sin guardar: se descarta
+    if (el.id === idAct) abrirOtro(el.id);
+    try {
+      await col.borrar(el.id);
+      toast(`«${el.datos.t}» borrado`, { deshacer: () => void col.crear(el.datos).catch(() => fallo("No se pudo deshacer.")) });
+    } catch { fallo("No se pudo borrar. Revisa la conexión."); }
+  }
   const canal = CANALES_L[z.canal];
 
   return (
@@ -347,13 +363,19 @@ export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzam
             const C = CANALES_L[m.d.canal];
             return (
               <div key={m.id ?? "nuevo"} className={`mb-2 overflow-hidden rounded-[14px] border ${on ? "border-primario bg-primario-suave" : "border-borde"}`}>
-                <button type="button" onClick={() => { if (!on) void ir(m.el); }} aria-expanded={on}
-                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm font-semibold">
-                  <ChevronRight className={`h-4 w-4 shrink-0 transition-transform ${on ? "rotate-90 text-primario" : "text-texto-3"}`} aria-hidden="true" />
-                  <span className={`grid h-[22px] w-[22px] shrink-0 place-items-center rounded-md text-[11px] ${C.tono}`}>{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate">{m.d.t || "Mensaje nuevo"}</span>
-                  <span className="text-xs font-medium text-texto-3">{m.d.hora || "—"}</span>
-                </button>
+                <div className="flex items-center pr-1.5">
+                  <button type="button" onClick={() => { if (!on) void ir(m.el); }} aria-expanded={on}
+                    className="flex min-w-0 flex-1 items-center gap-2 py-2.5 pl-3 pr-1 text-left text-sm font-semibold">
+                    <ChevronRight className={`h-4 w-4 shrink-0 transition-transform ${on ? "rotate-90 text-primario" : "text-texto-3"}`} aria-hidden="true" />
+                    <span className={`grid h-[22px] w-[22px] shrink-0 place-items-center rounded-md text-[11px] ${C.tono}`}>{i + 1}</span>
+                    <span className="min-w-0 flex-1 truncate">{m.d.t || "Mensaje nuevo"}</span>
+                    <span className="text-xs font-medium text-texto-3">{m.d.hora || "—"}</span>
+                  </button>
+                  <button type="button" onClick={() => void borrarMensaje(m.el)} aria-label={`Borrar «${m.d.t || "mensaje nuevo"}»`} title="Borrar mensaje"
+                    className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-texto-3 hover:bg-mal-suave hover:text-mal">
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
                 {on && (
                   <div className="px-3 pb-3 pl-[42px] text-[13px] leading-normal text-texto-2">
                     {m.d.copy ? (m.d.copy.length > 90 ? m.d.copy.slice(0, 90) + "…" : m.d.copy) : <span className="text-texto-3">Sin copy todavía</span>}

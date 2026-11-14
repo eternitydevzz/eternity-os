@@ -7,7 +7,7 @@ import { Vacio } from "@/components/vacio";
 import { corto, desdeIso, isoDe } from "@/lib/formato";
 import type { CanalPieza, Elemento, Lanzamiento, Pieza } from "@/lib/tipos";
 import { CANALES_L, CANALES_PUBLICAR, EST_P, type AbrirPieza } from "./calendario";
-import { enRango, fasesDe, masDias, type Fase } from "./fases";
+import { enRango, fasesDeLanz, masDias, type Fase } from "./fases";
 
 // Pestaña Resumen (maqueta 2190-2210)
 function Celda({ lab, v, sub, extra }: { lab: string; v: ReactNode; sub: string; extra?: ReactNode }) {
@@ -37,7 +37,7 @@ export function Resumen({ L, pz, pzF, nTareas, hechos, total, fase, alAbrir, alP
 }) {
   const { ini, fin, nota } = L.datos;
   const ahora = new Date(), hoy = isoDe(ahora), dIni = desdeIso(ini), dFin = desdeIso(fin);
-  const fases = fasesDe(ini, fin), actual = fases.find((f) => enRango(f, hoy));
+  const fases = fasesDeLanz(L.datos), actual = fases.find((f) => enRango(f, hoy));
   const enCurso = hoy >= ini && hoy <= fin, nDias = Math.round((+dFin - +dIni) / 864e5) + 1;
   const ms = Math.max(0, +dIni - +ahora), dd = Math.floor(ms / 864e5), hh = Math.floor((ms % 864e5) / 36e5);
   const pct = total ? Math.round((hechos / total) * 100) : 0;

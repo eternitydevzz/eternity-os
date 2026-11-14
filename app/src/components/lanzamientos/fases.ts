@@ -19,4 +19,6 @@ export function fasesDe(ini: string, fin: string): Fase[] {
   ];
 }
 
+// Las fases del lanzamiento: las puestas a mano o, si no hay, las automáticas
+export const fasesDeLanz = (l: { ini: string; fin: string; fases?: Fase[] | null }): Fase[] => (l.fases?.length ? l.fases : fasesDe(l.ini, l.fin));
 export const enRango = (f: Fase, iso: string | null | undefined) => !!iso && (!f[1] || iso >= f[1]) && iso <= f[2];

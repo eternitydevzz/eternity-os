@@ -80,7 +80,11 @@ function crear(o: Opciones): Almacen {
           "postgres_changes",
           { event: "*", schema: "public", table: o.tabla, ...(o.filtro ? { filter: `${o.filtro.columna}=eq.${o.filtro.valor}` } : {}) },
           alCambiar,
-        )
+        );
+      // Supabase no envía los borrados a una escucha con filtro (solo trae el id): se escuchan aparte, sin filtro.
+      // Quitar por id algo que este almacén no tiene no hace nada. (Antes lo borrado no se iba hasta recargar.)
+      if (o.filtro) canal = canal.on("postgres_changes", { event: "DELETE", schema: "public", table: o.tabla }, alCambiar);
+      canal = canal
         .subscribe((estado) => {
           // Al (re)conectar se piden los datos: así no se pierde nada de lo que pasó mientras estaba cortado
           if (estado === "SUBSCRIBED") void a.recargar();
