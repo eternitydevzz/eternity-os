@@ -152,3 +152,12 @@ export function ponerEnPantalla(tabla: string, fila: Fila, clave = "id") {
     avisar(a);
   });
 }
+
+// Quita una fila de la pantalla sin tocar la base (borrado con «Deshacer»: se borra de verdad unos segundos después)
+export function quitarDePantalla(tabla: string, id: string, clave = "id") {
+  almacenes.forEach((a, k) => {
+    if (!k.startsWith(tabla + "|")) return;
+    a.filas = a.filas.filter((f) => f[clave] !== id);
+    avisar(a);
+  });
+}

@@ -11,6 +11,7 @@ import { DEPARTAMENTOS, ESTADOS } from "@/lib/constantes";
 import { usePerfiles } from "@/lib/datos/perfiles";
 import { useTareas } from "@/lib/datos/tareas";
 import { notificar } from "@/lib/notificar";
+import { ponerEnPantalla, quitarDePantalla } from "@/lib/datos/almacen";
 import { navegador } from "@/lib/supabase/navegador";
 import type { Estado, Tarea } from "@/lib/tipos";
 
@@ -62,8 +63,21 @@ export function useMover() {
   };
 }
 
+// Borrado rápido (×): desaparece al momento y se borra de verdad a los 5 s si no se pulsa «Deshacer»
+function useBorrarRapido() {
+  const { borrarTarea } = useTareas();
+  return (t: Tarea) => {
+    quitarDePantalla("tareas", t.id);
+    const temporizador = setTimeout(() => {
+      borrarTarea(t.id).catch(() => { ponerEnPantalla("tareas", t); toast("No se pudo borrar la tarea.", { tipo: "error" }); });
+    }, 5500);
+    toast(`${t.id} borrada`, { deshacer: () => { clearTimeout(temporizador); ponerEnPantalla("tareas", t); } });
+  };
+}
+
 export function Tablero({ tareas, alAbrir }: { tareas: Tarea[]; alAbrir?: (id: string) => void }) {
   const mover = useMover();
+  const borrar = useBorrarRapido();
   const [sobre, setSobre] = useState<Estado | null>(null);
   const cols = columnas(tareas);
   return (
@@ -86,7 +100,10 @@ export function Tablero({ tareas, alAbrir }: { tareas: Tarea[]; alAbrir?: (id: s
             <Icono nombre={icono} />{ESTADOS[e]}
             <span className="chip ml-auto bg-panel-2 text-texto-2 ring-1 ring-borde">{cols[e].length}</span>
           </h3>
-          {cols[e].map((t) => <TarjetaTarea key={t.id} tarea={t} alAbrir={alAbrir} />)}
+          {cols[e].map((t) => (
+            <TarjetaTarea key={t.id} tarea={t} alAbrir={alAbrir}
+              alHecha={() => void mover(t, t.estado === "hecho" ? "pendiente" : "hecho")} alBorrar={() => borrar(t)} />
+          ))}
           {cols[e].length === 0 && (e === "pendiente"
             ? <Vacio icono="inbox" texto="No hay nada por hacer aquí" boton={<button className="btn-secundario px-3 py-[7px] text-[12.5px]" onClick={() => nuevaTarea()}><Plus className="h-4 w-4" />Nueva tarea</button>} />
             : <Vacio icono={e === "curso" ? "hand" : "party-popper"} texto={e === "curso" ? "Arrastra aquí lo que empieces" : "Arrastra aquí lo que termines"} />)}
