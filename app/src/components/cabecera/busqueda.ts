@@ -19,7 +19,7 @@ export type Fuentes = {
 };
 
 const TIPO_SOP: Record<Sop["tipo"], string> = { loom: "Loom", video: "Vídeo", drive: "Drive" };
-const CANAL_PIEZA: Record<Pieza["canal"], [string, string]> = { historias: ["Historias", "smartphone"], reels: ["Reels", "clapperboard"], whatsapp: ["WhatsApp", "message-circle"] };
+const CANAL_PIEZA: Record<Pieza["canal"], [string, string]> = { historias: ["Historias", "smartphone"], reels: ["Reels", "clapperboard"], whatsapp: ["WhatsApp", "message-circle"], nota: ["Nota", "sticky-note"] };
 const TIPO_DOC: Record<TipoDoc, [string, string]> = {
   doc: ["Google Docs", "file-text"], sheet: ["Google Sheets", "sheet"], slide: ["Google Slides", "presentation"], carpeta: ["Carpeta de Drive", "folder"],
   archivo: ["Archivo de Drive", "file"], notion: ["Notion", "notebook-text"], video: ["Vídeo", "play-circle"], pdf: ["PDF", "file-type"], link: ["Enlace web", "link"],

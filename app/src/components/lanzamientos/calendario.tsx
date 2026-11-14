@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Check, ChevronLeft, ChevronRight, Clapperboard, FileText, MessageCircle, Plus, Smartphone, Trash2, Upload, X, type LucideIcon } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Clapperboard, FileText, MessageCircle, Plus, Smartphone, StickyNote, Trash2, Upload, X, type LucideIcon } from "lucide-react";
 import { Modal } from "@/components/modal";
 import { toast } from "@/components/toasts";
 import { TONOS } from "@/components/ui";
@@ -18,9 +18,12 @@ export type Col<T> = ReturnType<typeof useColeccion<T>>;
 
 export const CANALES_L: Record<CanalPieza, { n: string; Ico: LucideIcon; tono: string; punto: string }> = {
   historias: { n: "Historias", Ico: Smartphone, tono: TONOS.oro, punto: "bg-oro" },
-  reels: { n: "Reels", Ico: Clapperboard, tono: TONOS.morado, punto: "bg-morado" },
+  reels: { n: "Reels", Ico: Clapperboard, tono: TONOS.primario, punto: "bg-primario" }, // granate: el morado es de las notas (Cristian, 14 nov)
   whatsapp: { n: "WhatsApp", Ico: MessageCircle, tono: TONOS.ok, punto: "bg-ok" },
+  nota: { n: "Nota", Ico: StickyNote, tono: TONOS.morado, punto: "bg-morado" },
 };
+// Los canales que se publican (las notas no): para el resumen y las pestañas
+export const CANALES_PUBLICAR: CanalPieza[] = ["historias", "reels", "whatsapp"];
 export const EST_P = { idea: "Idea", preparada: "Preparada", publicada: "Publicada" } as const;
 export const ETIQUETA = "mb-1.5 mt-3.5 block text-[12.5px] font-semibold text-texto-2";
 export const ERROR = "mt-1.5 text-[12.5px] font-semibold text-mal";
@@ -60,7 +63,7 @@ export function CalendarioLanz({ L, piezas, col, fijo, fase, alAbrir }: {
 }) {
   const base = fase ? (fase[1] ?? fase[2]) : L.datos.ini;
   const [mes, setMes] = useState({ y: +base.slice(0, 4), m: +base.slice(5, 7) - 1 });
-  const [filtro, setFiltro] = useState<Record<CanalPieza, boolean>>({ historias: true, reels: true, whatsapp: true });
+  const [filtro, setFiltro] = useState<Record<CanalPieza, boolean>>({ historias: true, reels: true, whatsapp: true, nota: true });
   const [nueva, setNueva] = useState<Nueva | null>(null);
   const [arrastrada, setArrastrada] = useState<string | null>(null);
   const [sobre, setSobre] = useState<string | null>(null);

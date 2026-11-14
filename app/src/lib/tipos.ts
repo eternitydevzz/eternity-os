@@ -27,7 +27,7 @@ export type Documento = { n: string; d: Departamento; q: ClavePersona; url: stri
 export type Carpeta = { n: string; color: Color; d: Departamento };
 export type Evento = { tipo: "nota" | "evento"; t: string; f: string; hora?: string; q: ClavePersona[]; d: Departamento };
 export type Lanzamiento = { n: string; ini: string; fin: string; nota: string };
-export type CanalPieza = "historias" | "reels" | "whatsapp";
+export type CanalPieza = "historias" | "reels" | "whatsapp" | "nota"; // nota: apunte en el calendario, no se publica
 export type Pieza = { l: string; canal: CanalPieza; f: string; hora: string; t: string; q: ClavePersona | ""; est: "" | "idea" | "preparada" | "publicada"; copy: string; media?: MediaPieza[] };
 // Flyer, audio o vídeo de una pieza: ruta en el cajón privado `archivos` (adjuntos/piezas/…)
 export type MediaPieza = { nombre: string; ruta: string; tipo: "imagen" | "audio" | "video" | "archivo" };

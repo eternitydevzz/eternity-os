@@ -6,7 +6,7 @@ import { Avatar } from "@/components/avatar";
 import { Vacio } from "@/components/vacio";
 import { corto, desdeIso, isoDe } from "@/lib/formato";
 import type { CanalPieza, Elemento, Lanzamiento, Pieza } from "@/lib/tipos";
-import { CANALES_L, EST_P, type AbrirPieza } from "./calendario";
+import { CANALES_L, CANALES_PUBLICAR, EST_P, type AbrirPieza } from "./calendario";
 import { enRango, fasesDe, masDias, type Fase } from "./fases";
 
 // Pestaña Resumen (maqueta 2190-2210)
@@ -86,7 +86,7 @@ export function Resumen({ L, pz, pzF, nTareas, hechos, total, fase, alAbrir, alP
         </div>
         <div className="tarjeta px-4 py-3.5">
           <span className="titulo-seccion mb-1 block">Canales</span>
-          {(Object.keys(CANALES_L) as CanalPieza[]).map((k) => {
+          {CANALES_PUBLICAR.map((k: CanalPieza) => {
             const { n, Ico, tono, punto } = CANALES_L[k];
             const xs = pzF.filter((z) => z.datos.canal === k), pub = xs.filter((z) => z.datos.est === "publicada").length;
             const sig = xs.filter((z) => z.datos.f >= hoy).sort((a, b) => a.datos.f.localeCompare(b.datos.f))[0];
