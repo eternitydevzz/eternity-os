@@ -231,7 +231,8 @@ export function CalendarioLanz({ L, piezas, col, fijo, fase, alAbrir }: {
 // (título, datos en una fila, copy y flyer); a la derecha todos los mensajes de ese día, para pasar de uno a otro o añadir más.
 const piezaNueva = (L: Elemento<Lanzamiento>, f: string, canal: CanalPieza, pre?: Partial<Pieza>): Pieza =>
   ({ l: L.id, canal, f, hora: "", t: "", q: "", est: "", copy: "", ...pre });
-const CHIP = "inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-borde bg-panel px-3 text-[13.5px] font-semibold text-texto-2 focus-within:border-primario hover:border-borde-fuerte hover:text-texto";
+const CHIP_BASE = "inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 text-[13.5px] font-semibold focus-within:border-primario";
+const CHIP = `${CHIP_BASE} border-borde bg-panel text-texto-2 hover:border-borde-fuerte hover:text-texto`;
 const CONTROL_CHIP = "cursor-pointer appearance-none bg-transparent font-semibold outline-none";
 
 export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzamiento>; col: Col<Pieza>; id: string | null; pre?: Partial<Pieza>; onCerrar: () => void }) {
@@ -300,7 +301,7 @@ export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzam
 
           {/* Los datos del mensaje en una fila de botones pequeños */}
           <div className="mb-1 mt-3 flex flex-wrap gap-2">
-            <label className={`${CHIP} ${canal.tono} !border-transparent`}>
+            <label className={`${CHIP_BASE} ${canal.tono} border-transparent`}>
               <canal.Ico className="h-[15px] w-[15px]" aria-hidden="true" />
               <select className={CONTROL_CHIP} aria-label="Canal" value={z.canal} onChange={(e) => cambia({ canal: e.target.value as CanalPieza })}>
                 {(Object.keys(CANALES_L) as CanalPieza[]).map((k) => <option key={k} value={k}>{CANALES_L[k].n}</option>)}
