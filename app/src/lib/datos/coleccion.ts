@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useMemo } from "react";
 import { navegador } from "@/lib/supabase/navegador";
-import { cambiarEnPantalla, quitarDePantalla, useTabla } from "@/lib/datos/almacen";
+import { cambiarEnPantalla, ponerEnPantalla, quitarDePantalla, useTabla } from "@/lib/datos/almacen";
 import { guardarCambios } from "@/lib/datos/nucleo";
 import { usePerfiles } from "@/lib/datos/perfiles";
 import type { Elemento, TipoElemento } from "@/lib/tipos";
@@ -25,6 +25,7 @@ export function useColeccion<T>(tipo: TipoElemento, opciones?: { mio?: boolean }
       .select("id, tipo, datos, propietario, actualizado_en")
       .single();
     if (error || !data) throw new Error("No se pudo guardar. Inténtalo de nuevo.");
+    ponerEnPantalla("elementos", data); // se ve al momento, sin esperar al aviso en vivo
     return data as Elemento<T>;
   }, [tipo, mio, yo.id]);
 

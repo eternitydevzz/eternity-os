@@ -19,6 +19,7 @@ type Almacen = {
   cargando: boolean;
   oyentes: Set<() => void>;
   usos: number;
+  version: number; // sube con cada cambio en vivo o en pantalla
   cerrar?: () => void;
   recargar: () => Promise<void>;
   instantanea: { filas: Fila[]; cargando: boolean };
@@ -39,12 +40,15 @@ function avisar(a: Almacen) {
 function crear(o: Opciones): Almacen {
   const clave = o.clave ?? "id";
   const a: Almacen = {
-    filas: [], cargando: true, oyentes: new Set(), usos: 0, instantanea: VACIO,
+    filas: [], cargando: true, oyentes: new Set(), usos: 0, version: 0, instantanea: VACIO,
     recargar: async () => {
+      const v = a.version;
       let q = navegador().from(o.tabla).select("*");
       if (o.filtro) q = q.eq(o.filtro.columna, o.filtro.valor);
       if (o.orden) q = q.order(o.orden.columna, { ascending: o.orden.asc });
       const { data, error } = await q;
+      // Si algo cambió mientras llegaba la lectura, esta ya es vieja y pisaría lo nuevo: se pide otra vez
+      if (a.version !== v) return a.recargar();
       if (error) console.error(`[datos] no se pudo leer ${o.tabla}:`, error.message);
       else a.filas = data ?? [];
       a.cargando = false;
@@ -53,6 +57,7 @@ function crear(o: Opciones): Almacen {
   };
 
   const alCambiar = (p: RealtimePostgresChangesPayload<Fila>) => {
+    a.version++;
     if (p.eventType === "DELETE") {
       const id = (p.old as Fila)[clave];
       a.filas = a.filas.filter((f) => f[clave] !== id);
@@ -142,15 +147,17 @@ export function useTabla<T>(o: Opciones): { filas: T[]; cargando: boolean; recar
 export function cambiarEnPantalla(tabla: string, id: string, cambios: Fila, clave = "id") {
   almacenes.forEach((a, k) => {
     if (!k.startsWith(tabla + "|")) return;
+    a.version++;
     a.filas = a.filas.map((f) => (f[clave] === id ? { ...f, ...cambios } : f));
     avisar(a);
   });
 }
 
-// Añade o sustituye una fila en pantalla (para tablas sin aviso en vivo, como `lecturas`)
+// Añade o sustituye una fila en pantalla (sin esperar al aviso en vivo), solo en los almacenes cuyo filtro la incluye
 export function ponerEnPantalla(tabla: string, fila: Fila, clave = "id") {
   almacenes.forEach((a, k) => {
-    if (!k.startsWith(tabla + "|")) return;
+    if (!k.startsWith(tabla + "|") || !cumpleFiltro(k, fila)) return;
+    a.version++;
     const i = a.filas.findIndex((f) => f[clave] === fila[clave]);
     a.filas = i === -1 ? [...a.filas, fila] : a.filas.map((f, j) => (j === i ? { ...f, ...fila } : f));
     avisar(a);
@@ -161,7 +168,16 @@ export function ponerEnPantalla(tabla: string, fila: Fila, clave = "id") {
 export function quitarDePantalla(tabla: string, id: string, clave = "id") {
   almacenes.forEach((a, k) => {
     if (!k.startsWith(tabla + "|")) return;
+    a.version++;
     a.filas = a.filas.filter((f) => f[clave] !== id);
     avisar(a);
   });
+}
+
+// "tareas|departamento=mk" → la fila tiene que tener departamento "mk"; sin filtro, vale todo
+export function cumpleFiltro(k: string, fila: Fila) {
+  const filtro = k.slice(k.indexOf("|") + 1);
+  if (!filtro) return true;
+  const [col, valor] = filtro.split("=");
+  return String(fila[col]) === valor;
 }
