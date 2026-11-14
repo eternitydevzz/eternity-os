@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import {
-  CalendarDays, Check, Circle, CircleDot, Clapperboard, Columns3, Layers, LayoutDashboard, ListChecks, MessageCircle, Pencil, Plus, Smartphone, type LucideIcon,
+  CalendarDays, Check, Circle, CircleDot, Clapperboard, FolderOpen, Columns3, Layers, LayoutDashboard, ListChecks, MessageCircle, Pencil, Plus, Smartphone, type LucideIcon,
 } from "lucide-react";
 import { CalendarioLanz, VentanaPieza } from "@/components/lanzamientos/calendario";
 import { Checklist } from "@/components/lanzamientos/checklist";
+import { DocumentosLanz } from "@/components/lanzamientos/documentos";
 import { EditarFases } from "@/components/lanzamientos/editar-fases";
 import { enRango, fasesDeLanz } from "@/components/lanzamientos/fases";
 import { toast } from "@/components/toasts";
@@ -24,7 +25,7 @@ import type { CanalPieza, CheckLanzamiento, Lanzamiento, Pieza } from "@/lib/tip
 // Lanzamientos (maqueta 2045-2229): selector, 7 pestañas y filtro por fase
 const PEST_L: [string, string, LucideIcon][] = [
   ["resumen", "Resumen", LayoutDashboard], ["calendario", "Calendario", CalendarDays], ["historias", "Historias", Smartphone],
-  ["reels", "Reels", Clapperboard], ["whatsapp", "WhatsApp", MessageCircle], ["checklist", "Checklist", ListChecks], ["tareas", "Tareas", Columns3],
+  ["reels", "Reels", Clapperboard], ["whatsapp", "WhatsApp", MessageCircle], ["checklist", "Checklist", ListChecks], ["documentos", "Documentos", FolderOpen], ["tareas", "Tareas", Columns3],
 ];
 const CANALES = ["historias", "reels", "whatsapp"];
 
@@ -157,6 +158,7 @@ export default function Pagina() {
         // La clave hace que al cambiar de lanzamiento, fase o pestaña el mes vuelva al de la fase o al del inicio
         <CalendarioLanz key={`${L.id}-${iFase}-${pest}`} L={L} piezas={pz} col={colPVista} fijo={pest === "calendario" ? undefined : (pest as CanalPieza)} fase={fase} alAbrir={abrirPieza} />
       )}
+      {pest === "documentos" && <DocumentosLanz L={L} colL={colL} pz={pzF} ts={tsF} alAbrirPieza={(id) => abrirPieza(id)} />}
       {pest === "checklist" && <Checklist L={L} checks={checks} fase={fase} col={colC} />}
       {pest === "tareas" && (
         <>

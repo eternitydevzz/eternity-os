@@ -30,6 +30,7 @@ export type Lanzamiento = {
   n: string; ini: string; fin: string; nota: string;
   fases?: [nombre: string, desde: string | null, hasta: string][] | null; // fases a mano (vacío = automáticas)
   pestanas?: string[] | null; // orden de las pestañas
+  docs?: MediaPieza[] | null; // documentos del lanzamiento (pestaña Documentos)
 };
 export type CanalPieza = "historias" | "reels" | "whatsapp" | "nota"; // nota: apunte en el calendario, no se publica
 export type Pieza = { l: string; canal: CanalPieza; f: string; hora: string; t: string; q: ClavePersona | ""; est: "" | "idea" | "preparada" | "publicada"; copy: string; media?: MediaPieza[] };

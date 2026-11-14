@@ -415,7 +415,7 @@ const tipoDeArchivo = (f: File): MediaPieza["tipo"] =>
 // Archivos y links de la pieza: los archivos se suben al cajón privado y se ve con enlaces firmados de 1 hora.
 // Al quitar: si el archivo aún no estaba guardado en la pieza, se borra del almacén al momento; si ya estaba, al guardar.
 // shortcut: lo que se sube y luego se cancela la ventana sin guardar se queda en el almacén.
-function MediaDePieza({ media, guardadas, alCambiar }: { media: MediaPieza[]; guardadas: string[]; alCambiar: (m: MediaPieza[]) => void }) {
+export function MediaDePieza({ media, guardadas, alCambiar }: { media: MediaPieza[]; guardadas: string[]; alCambiar: (m: MediaPieza[]) => void }) {
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [subiendo, setSubiendo] = useState(false);
   const [link, setLink] = useState<{ url: string; nombre: string } | null>(null);
