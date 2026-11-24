@@ -8,7 +8,7 @@ import type { ClavePersona } from "@/lib/tipos";
 
 // Entrar con el perfil elegido en la pantalla de la maqueta: se busca su email y se inicia sesión con su contraseña
 export async function entrar(clave: ClavePersona, contrasena: string): Promise<Resultado<null>> {
-  if (!["C", "J", "T"].includes(clave) || typeof contrasena !== "string" || !contrasena) {
+  if (typeof clave !== "string" || !/^[A-Z]$/.test(clave) || typeof contrasena !== "string" || !contrasena) {
     return { ok: false, error: "Contraseña incorrecta" };
   }
   const base = admin();

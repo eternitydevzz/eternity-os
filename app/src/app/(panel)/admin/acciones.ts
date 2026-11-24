@@ -4,6 +4,7 @@ import { cifrar, descifrar } from "@/lib/cifrado";
 import { COCIENTES, METRICAS } from "@/lib/constantes";
 import { actualizarTodo, conectorDe, NOMBRES } from "@/lib/conexiones/actualizar";
 import type { ClaveConexion } from "@/lib/conexiones/tipos";
+import { claveLibre } from "@/lib/formato";
 import { ErrorUsuario, seguro, type Resultado } from "@/lib/resultado";
 import { soloAdmin } from "@/lib/sesion";
 import { admin } from "@/lib/supabase/admin";
@@ -103,5 +104,33 @@ export async function apuntarMetrica(clave: string, fecha: string, valor: number
     const { error } = await admin().from("metricas_dia").upsert({ clave, fecha, valor, fuente: "manual" }, { onConflict: "clave,fecha" });
     if (error) throw new ErrorUsuario("No se pudo guardar");
     return null;
+  });
+}
+
+// Añadir una persona al equipo (Cristian, 24 nov): crea su cuenta (email + contraseña inicial que escribe el admin)
+// y su perfil con una clave libre. Si el perfil falla, se borra la cuenta para no dejar nada a medias.
+export async function crearPersona(d: { nombre: string; rol: string; email: string; contrasena: string; es_admin: boolean }): Promise<Resultado<{ clave: ClavePersona }>> {
+  return seguro(async () => {
+    await soloAdmin();
+    const nombre = String(d.nombre ?? "").trim().slice(0, 40);
+    const rol = String(d.rol ?? "").trim().slice(0, 40);
+    const email = String(d.email ?? "").trim().toLowerCase();
+    const contrasena = String(d.contrasena ?? "");
+    if (!nombre) throw new ErrorUsuario("Pon el nombre");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ErrorUsuario("Ese email no es válido");
+    if (contrasena.length < 8) throw new ErrorUsuario("La contraseña tiene que tener al menos 8 caracteres");
+    const base = admin();
+    const { data: ps, error: e1 } = await base.from("perfiles").select("clave");
+    if (e1) throw new ErrorUsuario("No se pudo leer el equipo");
+    const clave = claveLibre(nombre, (ps ?? []).map((p) => p.clave as string));
+    if (!clave) throw new ErrorUsuario("No quedan letras libres para una persona nueva");
+    const { data: u, error: e2 } = await base.auth.admin.createUser({ email, password: contrasena, email_confirm: true });
+    if (e2 || !u.user) throw new ErrorUsuario(/already|registered|exists/i.test(e2?.message ?? "") ? "Ya hay una cuenta con ese email" : "No se pudo crear la cuenta");
+    const { error: e3 } = await base.from("perfiles").insert({ id: u.user.id, clave, nombre, rol, es_admin: !!d.es_admin });
+    if (e3) {
+      await base.auth.admin.deleteUser(u.user.id);
+      throw new ErrorUsuario("No se pudo crear el perfil");
+    }
+    return { clave };
   });
 }

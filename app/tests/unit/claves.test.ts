@@ -7,9 +7,10 @@ test("puedeVer", () => {
 });
 
 test("quien guarda siempre queda en «Quién la ve», sin repetir y solo C, J o T", () => {
-  expect(quienVeAlGuardar(["J"], "C")).toEqual(["C", "J"]);
-  expect(quienVeAlGuardar(["C", "C", "T"], "C")).toEqual(["C", "T"]);
-  expect(quienVeAlGuardar(["X" as never, "T"], "J")).toEqual(["J", "T"]);
+  const TODAS = ["C", "J", "T", "O"];
+  expect(quienVeAlGuardar(["J"], "C", TODAS)).toEqual(["C", "J"]);
+  expect(quienVeAlGuardar(["C", "C", "T"], "C", TODAS)).toEqual(["C", "T"]);
+  expect(quienVeAlGuardar(["X", "T", "O"], "J", TODAS)).toEqual(["J", "T", "O"]);
 });
 
 test("haceCuanto dice la fecha como en la maqueta", () => {

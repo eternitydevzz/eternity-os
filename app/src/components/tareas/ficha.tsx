@@ -40,7 +40,6 @@ export function FichaTarea() {
 
 const ICO_E: Record<Estado, [string, string]> = { pendiente: ["circle-dashed", "texto-3"], curso: ["loader", "morado"], hecho: ["circle-check", "ok"] };
 const COL_P = { 1: "mal", 2: "aviso", 3: "texto-3" } as const;
-const CLAVES: ClavePersona[] = ["C", "J", "T"];
 const ADJ_MAX = 10 * 1024 * 1024; // tope del cajón `archivos`
 const claseVal = "inline-flex min-h-[30px] w-fit max-w-full -ml-2 items-center gap-[7px] overflow-hidden text-ellipsis whitespace-nowrap rounded-[9px] px-2 py-[5px] text-left text-[13px] font-semibold hover:bg-panel-2 aria-expanded:bg-panel-2 [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:shrink-0";
 const claseMini = "grid h-[26px] w-[26px] shrink-0 place-items-center rounded-[9px] text-texto-3 opacity-45 hover:bg-panel-2 hover:text-mal focus-visible:opacity-100 group-hover:opacity-100";
@@ -80,7 +79,7 @@ function Ficha({ id, cerrar }: { id: string; cerrar: () => void }) {
 }
 
 function Contenido({ t, cambiarTarea, cerrar }: { t: Tarea; cambiarTarea: (id: string, c: Partial<Tarea>) => Promise<void>; cerrar: () => void }) {
-  const { perfiles, yo } = usePerfiles();
+  const { perfiles, yo, claves } = usePerfiles();
   const { actividad, comentar, registrar } = useActividad(t.id);
   const { items: subareas } = useColeccion<Subareas>("subareas");
   const { items: lanzamientos } = useColeccion<Lanzamiento>("lanzamiento");
@@ -192,7 +191,7 @@ function Contenido({ t, cambiarTarea, cerrar }: { t: Tarea; cambiarTarea: (id: s
           </Prop>
           <Prop nombre="Responsables">
             <div className="-ml-1 flex gap-[3px]">
-              {CLAVES.filter((k) => perfiles[k]).map((k) => {
+              {claves.map((k) => {
                 const on = t.responsables.includes(k);
                 return (
                   <button key={k} type="button" onClick={() => quien(k)} aria-pressed={on} aria-label={`${perfiles[k].nombre}${on ? ", asignado" : ""}`}

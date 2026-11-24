@@ -5,12 +5,19 @@
 import { puedeVer, quienVeAlGuardar } from "@/components/recursos/reglas";
 import { cifrar, descifrar } from "@/lib/cifrado";
 import { ErrorUsuario, seguro, type Resultado } from "@/lib/resultado";
+import { ordenClaves } from "@/lib/formato";
 import { sesion } from "@/lib/sesion";
 import { admin } from "@/lib/supabase/admin";
 import type { ClavePersona } from "@/lib/tipos";
 
 export type ClaveLista = { id: string; servicio: string; usuario: string; quien_ve: ClavePersona[]; actualizado_en: string };
 
+// Las personas que existen (para no guardar en «quién la ve» una clave inventada)
+async function todasLasClaves(): Promise<ClavePersona[]> {
+  const { data, error } = await admin().from("perfiles").select("clave");
+  if (error) throw new ErrorUsuario("No se pudo leer el equipo");
+  return ordenClaves((data ?? []).map((p) => p.clave as string));
+}
 const CAMPOS = "id, servicio, usuario, quien_ve, actualizado_en";
 const SIN_ACCESO = "No tienes acceso a esta contraseña";
 
@@ -52,7 +59,7 @@ export async function guardarClave(d: { id?: string; servicio: string; usuario: 
     if (secreto.length > 500) throw new ErrorUsuario("La contraseña es demasiado larga");
     const fila = {
       servicio, usuario,
-      quien_ve: quienVeAlGuardar(Array.isArray(d.quien_ve) ? d.quien_ve : [], yo.clave),
+      quien_ve: quienVeAlGuardar(Array.isArray(d.quien_ve) ? d.quien_ve : [], yo.clave, await todasLasClaves()),
       actualizado_por: yo.clave,
       ...(secreto ? { secreto_cifrado: cifrar(secreto) } : {}), // vacío al editar = no se cambia
     };

@@ -49,6 +49,7 @@ type Props = {
 
 // Calendario de dailys (maqueta 2542-2563 y 2504-2541)
 export function CalendarioDailys({ cfg, guardar, dailys, alSubir, alVer, alExtra }: Props) {
+  const { claves } = usePerfiles();
   const hoy = isoDe(new Date());
   const [mes, setMes] = useState(() => ({ y: new Date().getFullYear(), m: new Date().getMonth() }));
   const [nueva, setNueva] = useState<{ f: string; txt: string; hora: string } | null>(null);
@@ -80,7 +81,7 @@ export function CalendarioDailys({ cfg, guardar, dailys, alSubir, alVer, alExtra
     if (!nueva) return;
     const t = nueva.txt.trim();
     if (!t) return document.getElementById("dl-in")?.focus();
-    const x: ExtraDaily = { id: siguienteExtra(cfg.extras), f: nueva.f, hora: nueva.hora || "16:00", t, q: ["C", "J", "T"] };
+    const x: ExtraDaily = { id: siguienteExtra(cfg.extras), f: nueva.f, hora: nueva.hora || "16:00", t, q: claves };
     const antes = cfg.extras;
     try { await guardar({ extras: [...antes, x] }); } catch { return; }
     setNueva(null);
@@ -188,6 +189,7 @@ export const siguienteExtra = (xs: ExtraDaily[]) => "E" + (Math.max(0, ...xs.map
 
 // Una daily fija de un día concreto: cambiarle la hora o cancelarla (maqueta 2490-2500)
 function VentanaDia({ iso, cfg, guardar, cerrar }: { iso: string; cfg: ConfigDailys; guardar: Props["guardar"]; cerrar: () => void }) {
+  const { claves } = usePerfiles();
   const cancelada = cfg.canceladas.includes(iso);
   const [h, setH] = useState(horaDaily(iso, cfg));
   const alternar = async () => {
@@ -209,7 +211,7 @@ function VentanaDia({ iso, cfg, guardar, cerrar }: { iso: string; cfg: ConfigDai
         <>
           <div className="grid grid-cols-2 gap-3 max-[820px]:grid-cols-1">
             <div><label className="etiqueta-campo mt-3.5" htmlFor="dd-h">Hora de este día</label><input type="time" className="campo" id="dd-h" value={h} onChange={(e) => setH(e.target.value)} /></div>
-            <div><span className="etiqueta-campo mt-3.5">Quién asiste</span><div className="pt-1"><Pila claves={["C", "J", "T"]} /></div></div>
+            <div><span className="etiqueta-campo mt-3.5">Quién asiste</span><div className="pt-1"><Pila claves={claves} /></div></div>
           </div>
           <p className="mt-2.5 text-[12.5px] text-texto-3">La hora habitual es {cfg.hora}. Cambiarla aquí solo afecta a este día.</p>
         </>
@@ -231,8 +233,8 @@ function VentanaDia({ iso, cfg, guardar, cerrar }: { iso: string; cfg: ConfigDai
 
 // Llamada extra: crear, cambiar o quitar (maqueta 2501-2516)
 export function VentanaExtra({ id, f, cfg, guardar, cerrar }: { id?: string; f?: string; cfg: ConfigDailys; guardar: Props["guardar"]; cerrar: () => void }) {
-  const { perfiles, yo } = usePerfiles();
-  const x = (id && cfg.extras.find((z) => z.id === id)) || { id: "", f: f || mas(isoDe(new Date()), 1), hora: "16:00", t: "", q: ["C", "J", "T"] as ClavePersona[] };
+  const { perfiles, yo, claves } = usePerfiles();
+  const x = (id && cfg.extras.find((z) => z.id === id)) || { id: "", f: f || mas(isoDe(new Date()), 1), hora: "16:00", t: "", q: claves };
   const [t, setT] = useState(x.t), [dia, setDia] = useState(x.f), [hora, setHora] = useState(x.hora), [q, setQ] = useState<ClavePersona[]>(x.q);
   const [error, setError] = useState(false);
   const quitar = async () => {

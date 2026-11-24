@@ -12,7 +12,6 @@ import type { ClavePersona, Color, Elemento, Landing, Sistema } from "@/lib/tipo
 
 export const ETIQUETAS = ["Lanzamiento", "Ventas", "Marketing", "En construcción"];
 const COLORES: [Color, string][] = [["primario", "Granate"], ["oro", "Oro"], ["morado", "Morado"], ["ok", "Verde"], ["aviso", "Naranja"], ["mal", "Frambuesa"]];
-const PERSONAS: ClavePersona[] = ["C", "J", "T"];
 type Col<T> = { crear(d: T): Promise<unknown>; cambiar(id: string, c: Partial<T>): Promise<void>; borrar(id: string): Promise<void> };
 
 // Esqueleto común: título, campos, error y botones (Borrar a la izquierda con confirmación, Cancelar y Guardar)
@@ -56,12 +55,12 @@ function Campo({ etiqueta, children }: { etiqueta: string; children: ReactNode }
 }
 
 function Personas({ etiqueta, valor, fija, onCambiar }: { etiqueta: string; valor: ClavePersona[]; fija?: ClavePersona; onCambiar: (v: ClavePersona[]) => void }) {
-  const { perfiles } = usePerfiles();
+  const { perfiles, claves } = usePerfiles();
   return (
     <fieldset>
       <legend className="etiqueta-campo">{etiqueta}</legend>
       <div className="flex flex-wrap gap-3">
-        {PERSONAS.map((k) => (
+        {claves.map((k) => (
           <label key={k} className="flex cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" checked={k === fija || valor.includes(k)} disabled={k === fija}
               onChange={(e) => onCambiar(e.target.checked ? [...valor, k] : valor.filter((x) => x !== k))} />
@@ -110,8 +109,9 @@ export function FormSistema({ inicial, col, onCerrar }: { inicial?: Elemento<Sis
   const [c, setC] = useState(inicial?.datos.c || "primario");
   const [q, setQ] = useState<ClavePersona[]>(inicial?.datos.q ?? []);
   const [url, setUrl] = useState(inicial?.datos.url ?? "");
+  const { claves } = usePerfiles();
   async function guardar() {
-    const s: Sistema = { n: n.trim().slice(0, 60), d: d.trim().slice(0, 120), c, q: PERSONAS.filter((k) => q.includes(k)), url: url.trim() };
+    const s: Sistema = { n: n.trim().slice(0, 60), d: d.trim().slice(0, 120), c, q: claves.filter((k) => q.includes(k)), url: url.trim() };
     if (!s.n) return "Pon un nombre";
     const e = revisarUrl(s.url);
     if (e) return e;

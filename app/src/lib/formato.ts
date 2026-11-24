@@ -50,6 +50,17 @@ export const urlSegura = (url: string) => {
   }
 };
 
+// Orden de las personas: primero C, J, T (los de siempre) y después las nuevas por letra
+const ORDEN_EQUIPO = ["C", "J", "T"];
+export const ordenClaves = (claves: string[]) =>
+  [...claves].sort((a, b) => ((ORDEN_EQUIPO.indexOf(a) + 1 || 99) - (ORDEN_EQUIPO.indexOf(b) + 1 || 99)) || a.localeCompare(b));
+
+// Clave para una persona nueva: la primera letra de su nombre que esté libre (Jordi con J ocupada → O); si no, cualquiera libre
+export function claveLibre(nombre: string, usadas: string[]): string | null {
+  const del_nombre = normalizar(nombre).toUpperCase().replace(/[^A-Z]/g, "");
+  return [...del_nombre, ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find((l) => !usadas.includes(l)) ?? null;
+}
+
 // Quita acentos y mayúsculas (para buscar)
 export const normalizar = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 

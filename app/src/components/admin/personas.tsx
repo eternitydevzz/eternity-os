@@ -1,7 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { ListChecks } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ListChecks, UserPlus } from "lucide-react";
+import { crearPersona } from "@/app/(panel)/admin/acciones";
+import { Modal } from "@/components/modal";
+import { toast } from "@/components/toasts";
 import { Avatar } from "@/components/avatar";
 import { ChipDepartamento } from "@/components/chips";
 import { Insignia } from "@/components/ui";
@@ -9,13 +14,20 @@ import { usePerfiles } from "@/lib/datos/perfiles";
 import { useTareas } from "@/lib/datos/tareas";
 import type { ClavePersona, Estado } from "@/lib/tipos";
 
-// Administración › Personas (maqueta 2230-2240): las 3 personas con sus tareas por estado y sus departamentos
+// Administración › Personas (maqueta 2230-2240): cada persona con sus tareas por estado y sus departamentos,
+// y «Añadir persona» (solo se ve en Administración, que ya es solo para administradores)
 export function Personas() {
-  const { perfiles, yo } = usePerfiles();
+  const { perfiles, yo, claves } = usePerfiles();
   const { tareas } = useTareas();
+  const [anadiendo, setAnadiendo] = useState(false);
   return (
+    <>
+    <div className="mb-4 flex justify-end">
+      <button type="button" className="btn-primario" onClick={() => setAnadiendo(true)}><UserPlus className="h-4 w-4" aria-hidden="true" />Añadir persona</button>
+    </div>
+    {anadiendo && <VentanaPersona onCerrar={() => setAnadiendo(false)} />}
     <div className="grid gap-4 min-[1181px]:grid-cols-3 min-[821px]:grid-cols-2">
-      {(Object.keys(perfiles) as ClavePersona[]).map((k) => {
+      {claves.map((k: ClavePersona) => {
         const p = perfiles[k];
         const ts = tareas.filter((t) => t.responsables.includes(k));
         const n = (e: Estado) => ts.filter((t) => t.estado === e).length;
@@ -38,5 +50,48 @@ export function Personas() {
         );
       })}
     </div>
+    </>
+  );
+}
+
+function VentanaPersona({ onCerrar }: { onCerrar: () => void }) {
+  const router = useRouter();
+  const [f, setF] = useState({ nombre: "", rol: "", email: "", contrasena: "", es_admin: false });
+  const [error, setError] = useState("");
+  const [creando, setCreando] = useState(false);
+  const campo = (k: "nombre" | "rol" | "email" | "contrasena") => ({
+    id: `pe-${k}`, value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value }),
+  });
+  async function crear(e: React.FormEvent) {
+    e.preventDefault();
+    setCreando(true);
+    const r = await crearPersona(f);
+    setCreando(false);
+    if (!r.ok) return setError(r.error);
+    toast(`${f.nombre.trim()} ya está en el equipo. Puede entrar con su contraseña.`);
+    onCerrar();
+    router.refresh(); // el layout vuelve a leer los perfiles
+  }
+  return (
+    <Modal titulo="Añadir persona" onCerrar={onCerrar}>
+      <form onSubmit={crear} noValidate className="space-y-3.5">
+        <div><label className="etiqueta-campo" htmlFor="pe-nombre">Nombre *</label><input className="campo" autoFocus maxLength={40} autoComplete="off" {...campo("nombre")} /></div>
+        <div><label className="etiqueta-campo" htmlFor="pe-rol">Rol</label><input className="campo" maxLength={40} placeholder="Socio, Editor…" autoComplete="off" {...campo("rol")} /></div>
+        <div><label className="etiqueta-campo" htmlFor="pe-email">Email *</label><input className="campo" type="email" autoComplete="off" {...campo("email")} /></div>
+        <div>
+          <label className="etiqueta-campo" htmlFor="pe-contrasena">Contraseña inicial *</label>
+          <input className="campo" type="password" autoComplete="new-password" minLength={8} {...campo("contrasena")} />
+          <p className="mt-1.5 text-[12.5px] text-texto-3">Mínimo 8 caracteres. Luego la puede cambiar en su Perfil.</p>
+        </div>
+        <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <input type="checkbox" checked={f.es_admin} onChange={(e) => setF({ ...f, es_admin: e.target.checked })} />Administrador (ve Administración)
+        </label>
+        {error && <div className="text-[13px] font-semibold text-mal" role="alert">{error}</div>}
+        <div className="flex gap-2 pt-1">
+          <button type="button" className="btn-secundario ml-auto" onClick={onCerrar}>Cancelar</button>
+          <button type="submit" className="btn-primario" disabled={creando}>{creando ? "Creando…" : "Crear"}</button>
+        </div>
+      </form>
+    </Modal>
   );
 }

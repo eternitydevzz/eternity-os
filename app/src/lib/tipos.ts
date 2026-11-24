@@ -1,6 +1,6 @@
 // Tipos compartidos (contracts/codigo-compartido.md). No se cambian después de la Tarea 2.
 
-export type ClavePersona = "C" | "J" | "T";
+export type ClavePersona = string; // una letra mayúscula (C, J, T y las personas nuevas); quién existe lo dice la tabla perfiles
 export type Departamento = "mk" | "ve" | "de" | "fu";
 export type Estado = "pendiente" | "curso" | "hecho";
 export type Perfil = { id: string; clave: ClavePersona; nombre: string; rol: string; foto_url: string | null; es_admin: boolean };

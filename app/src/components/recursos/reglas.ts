@@ -2,13 +2,12 @@
 // y Next solo deja exportar funciones async desde él.
 import type { ClavePersona } from "@/lib/tipos";
 
-const PERSONAS: ClavePersona[] = ["C", "J", "T"];
-
 export const puedeVer = (clave: ClavePersona, quienVe: ClavePersona[]) => quienVe.includes(clave);
 
-// «Quién la ve» siempre incluye a quien guarda (contracts/servidor-y-conexiones.md); en orden C, J, T y sin repetir
-export const quienVeAlGuardar = (quienVe: ClavePersona[], yo: ClavePersona) =>
-  PERSONAS.filter((k) => k === yo || quienVe.includes(k));
+// «Quién la ve» siempre incluye a quien guarda (contracts/servidor-y-conexiones.md); solo personas que existen
+// (todas: las claves de perfiles, en orden), en ese orden y sin repetir
+export const quienVeAlGuardar = (quienVe: ClavePersona[], yo: ClavePersona, todas: ClavePersona[]) =>
+  todas.filter((k) => k === yo || quienVe.includes(k));
 
 // «hoy», «ayer», «hace 3 días», «hace 2 semanas», «hace 1 mes» (columna «Actualizada», maqueta 885-890)
 export function haceCuanto(iso: string, ahora = new Date()) {

@@ -15,12 +15,12 @@ export const nombreCanal = (canal: string, nombreOtro: string) =>
 // Escribir un mensaje: el pie del chat (con «Mencionar») o la respuesta dentro de un hilo (maqueta 2445, 2470-2473).
 // Al enviar avisa a quien se menciona, si está en el canal.
 export function Redactar({ canal, hilo = false, alEnviar }: { canal: string; hilo?: boolean; alEnviar: (texto: string) => Promise<void> }) {
-  const { yo, perfiles } = usePerfiles();
+  const { yo, perfiles, claves } = usePerfiles();
   const [texto, setTexto] = useState("");
   const campo = useRef<HTMLInputElement>(null);
   useEffect(() => { if (hilo) campo.current?.focus(); }, [hilo]);
   const dm = esDirecto(canal);
-  const nombre = nombreCanal(canal, perfiles[otroDe(canal, yo.clave)]?.nombre ?? "");
+  const nombre = nombreCanal(canal, perfiles[otroDe(canal, yo.clave, claves)]?.nombre ?? "");
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
@@ -35,7 +35,7 @@ export function Redactar({ canal, hilo = false, alEnviar }: { canal: string; hil
       return;
     }
     campo.current?.focus();
-    const para = mencionados(t, perfiles).filter((k) => k !== yo.clave && miembrosDe(canal).includes(k));
+    const para = mencionados(t, perfiles).filter((k) => k !== yo.clave && miembrosDe(canal, claves).includes(k));
     if (para.length) {
       void notificar(para, {
         icono: "at-sign", tono: "morado",
@@ -60,7 +60,7 @@ export function Redactar({ canal, hilo = false, alEnviar }: { canal: string; hil
     );
   }
 
-  const otros = dm ? [otroDe(canal, yo.clave)] : miembrosDe(canal).filter((k) => k !== yo.clave);
+  const otros = dm ? [otroDe(canal, yo.clave, claves)] : miembrosDe(canal, claves).filter((k) => k !== yo.clave);
   return (
     <form onSubmit={enviar} className="border-t border-borde px-[18px] py-3 max-[820px]:px-3 max-[820px]:py-2.5">
       <div className="flex gap-2">

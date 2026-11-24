@@ -2,9 +2,11 @@ import { expect, test } from "vitest";
 import { canalesDe, trozos } from "@/components/chat/chat";
 
 test("canalesDe: los 6 canales y mis 2 directos", () =>
-  expect(canalesDe("C")).toEqual(["general", "mk", "ve", "de", "fu", "lanz", "dm:C-J", "dm:C-T"]));
+  expect(canalesDe("C", ["C", "J", "T"])).toEqual(["general", "mk", "ve", "de", "fu", "lanz", "dm:C-J", "dm:C-T"]));
 test("canalesDe: los directos de José llevan las claves en orden", () =>
-  expect(canalesDe("J").slice(6)).toEqual(["dm:C-J", "dm:J-T"]));
+  expect(canalesDe("J", ["C", "J", "T"]).slice(6)).toEqual(["dm:C-J", "dm:J-T"]));
+test("canalesDe: con una persona nueva (O) hay un directo más", () =>
+  expect(canalesDe("C", ["C", "J", "T", "O"]).slice(6)).toEqual(["dm:C-J", "dm:C-T", "dm:C-O"]));
 test("trozos parte menciones y códigos de tarea, y no interpreta HTML", () =>
   expect(trozos("<b>hola</b> @José mira M10")).toEqual([
     { tipo: "texto", v: "<b>hola</b> " }, { tipo: "mencion", v: "José" },

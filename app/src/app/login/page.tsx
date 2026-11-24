@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { admin } from "@/lib/supabase/admin";
 import { servidor } from "@/lib/supabase/servidor";
+import { ordenClaves } from "@/lib/formato";
 import { Formulario } from "./formulario";
 import type { ClavePersona } from "@/lib/tipos";
 
@@ -11,9 +12,10 @@ export default async function Login() {
   const { data } = await (await servidor()).auth.getUser();
   if (data.user) redirect("/inicio");
   const { data: perfiles } = await admin().from("perfiles").select("clave, nombre, foto_url").order("clave");
-  const orden: ClavePersona[] = ["C", "J", "T"];
   const lista = (perfiles ?? [])
     .map((p) => ({ clave: p.clave as ClavePersona, nombre: p.nombre as string, foto: p.foto_url as string | null }))
-    .sort((a, b) => orden.indexOf(a.clave) - orden.indexOf(b.clave));
+    ;
+  const orden = ordenClaves(lista.map((p) => p.clave));
+  lista.sort((a, b) => orden.indexOf(a.clave) - orden.indexOf(b.clave));
   return <Formulario perfiles={lista} />;
 }

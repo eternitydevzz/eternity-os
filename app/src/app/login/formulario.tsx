@@ -18,7 +18,7 @@ const CLAVE_CARGA = "eternity-os-carga";
 
 export function Formulario({ perfiles }: { perfiles: PerfilLogin[] }) {
   const router = useRouter();
-  const [elegido, setElegido] = useState<ClavePersona>("C");
+  const [elegido, setElegido] = useState<ClavePersona>(perfiles[0]?.clave ?? "C");
   const [contrasena, setContrasena] = useState("");
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -28,7 +28,7 @@ export function Formulario({ perfiles }: { perfiles: PerfilLogin[] }) {
     try {
       const u = localStorage.getItem(CLAVE_ULTIMO) as ClavePersona | null;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- el último perfil usado solo se sabe en el navegador
-      if (u && ["C", "J", "T"].includes(u)) setElegido(u);
+      if (u && perfiles.some((p) => p.clave === u)) setElegido(u);
       // Pantalla de carga solo la primera vez en cada sesión del navegador (maqueta 1135-1138)
       if (sessionStorage.getItem(CLAVE_CARGA) !== "1") {
         setCarga("ver");
@@ -42,7 +42,7 @@ export function Formulario({ perfiles }: { perfiles: PerfilLogin[] }) {
     } catch {
       // sin almacenamiento: sin pantalla de carga
     }
-  }, []);
+  }, [perfiles]);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -78,7 +78,7 @@ export function Formulario({ perfiles }: { perfiles: PerfilLogin[] }) {
           <Image src="/marca/eternity.png" alt="" width={64} height={64} className="mx-auto rounded-[18px]" priority />
           <h2 className="mt-4 text-2xl font-semibold tracking-[-0.02em]">Bienvenido a Eternity</h2>
           <p className="mt-1 text-texto-3">Elige tu perfil para entrar</p>
-          <div className="mb-[18px] mt-[26px] flex justify-center gap-3.5" role="radiogroup" aria-label="Perfil">
+          <div className="mb-[18px] mt-[26px] flex flex-wrap justify-center gap-3.5" role="radiogroup" aria-label="Perfil">
             {perfiles.map((p) => {
               const si = p.clave === elegido;
               return (

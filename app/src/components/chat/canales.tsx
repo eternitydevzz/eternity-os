@@ -3,7 +3,6 @@
 import { Hash } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
-import { PERSONAS } from "@/components/chat/chat";
 import { CANALES } from "@/lib/constantes";
 import { usePerfiles } from "@/lib/datos/perfiles";
 import { useSinLeer } from "@/lib/datos/sin-leer";
@@ -11,7 +10,7 @@ import { dmId } from "@/lib/formato";
 
 // Lista de canales y mensajes directos, con su contador de sin leer (maqueta 2457-2463)
 export function Canales({ actual, alElegir }: { actual: string; alElegir: (canal: string) => void }) {
-  const { yo, perfiles } = usePerfiles();
+  const { yo, perfiles, claves } = usePerfiles();
   const sinLeer = useSinLeer();
   const boton = (c: string, dentro: ReactNode) => {
     const on = c === actual;
@@ -36,7 +35,7 @@ export function Canales({ actual, alElegir }: { actual: string; alElegir: (canal
       <span className="titulo-seccion block px-2.5 pb-1.5 pt-2.5 text-[10.5px] max-[820px]:hidden">Canales</span>
       {CANALES.map(([c, n]) => boton(c, <><Hash aria-hidden="true" />{n}</>))}
       <span className="titulo-seccion mt-2 block px-2.5 pb-1.5 pt-2.5 text-[10.5px] max-[820px]:hidden">Mensajes directos</span>
-      {PERSONAS.filter((k) => k !== yo.clave).map((k) => boton(dmId(yo.clave, k), <><Avatar clave={k} tamano={22} />{perfiles[k]?.nombre ?? k}</>))}
+      {claves.filter((k) => k !== yo.clave).map((k) => boton(dmId(yo.clave, k), <><Avatar clave={k} tamano={22} />{perfiles[k]?.nombre ?? k}</>))}
     </nav>
   );
 }

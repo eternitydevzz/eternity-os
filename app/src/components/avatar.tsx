@@ -10,6 +10,8 @@ const FONDO: Record<ClavePersona, string> = {
   T: "bg-linear-135 from-morado to-primario",
 };
 
+const FONDO_NUEVO = "bg-linear-135 from-ok to-primario"; // personas añadidas después de C, J y T
+
 export function Avatar({ clave, tamano = 32 }: { clave: ClavePersona; tamano?: number }) {
   const { perfiles } = usePerfiles();
   const p = perfiles[clave];
@@ -17,7 +19,7 @@ export function Avatar({ clave, tamano = 32 }: { clave: ClavePersona; tamano?: n
   return (
     <span
       title={p?.nombre ?? ""}
-      className={`grid shrink-0 place-items-center rounded-full font-bold text-white shadow-[0_0_0_2px_var(--fondo)] ${foto ? "bg-cover bg-center" : FONDO[clave]}`}
+      className={`grid shrink-0 place-items-center rounded-full font-bold text-white shadow-[0_0_0_2px_var(--fondo)] ${foto ? "bg-cover bg-center" : (FONDO[clave] ?? FONDO_NUEVO)}`}
       style={{ width: tamano, height: tamano, fontSize: tamano * 0.38, ...(foto ? { backgroundImage: `url(${JSON.stringify(foto)})` } : {}) }}
     >
       {foto ? "" : (p?.nombre ?? "?")[0]}

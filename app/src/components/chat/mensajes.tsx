@@ -15,8 +15,8 @@ import { marcarLeido } from "@/lib/datos/sin-leer";
 
 // Pantalla del chat (maqueta 2453-2477). `canalInicial` viene de /chat?canal=…; si no es uno de los míos, #general.
 export function Chat({ canalInicial }: { canalInicial?: string }) {
-  const { yo, perfiles } = usePerfiles();
-  const [canal, setCanal] = useState(() => (canalInicial && canalesDe(yo.clave).includes(canalInicial) ? canalInicial : "general"));
+  const { yo, perfiles, claves } = usePerfiles();
+  const [canal, setCanal] = useState(() => (canalInicial && canalesDe(yo.clave, claves).includes(canalInicial) ? canalInicial : "general"));
   const [hilo, setHilo] = useState<string | null>(null);
   const { mensajes, enviar, reaccionar } = useMensajes(canal);
   const caja = useRef<HTMLDivElement>(null);
@@ -35,7 +35,7 @@ export function Chat({ canalInicial }: { canalInicial?: string }) {
 
   const elegir = (c: string) => { setCanal(c); setHilo(null); };
   const dm = esDirecto(canal);
-  const otro = otroDe(canal, yo.clave);
+  const otro = otroDe(canal, yo.clave, claves);
   const def = CANALES.find(([c]) => c === canal);
   const nombre = nombreCanal(canal, perfiles[otro]?.nombre ?? "");
   const principales = mensajes.filter((m) => !m.responde_a);
@@ -52,7 +52,7 @@ export function Chat({ canalInicial }: { canalInicial?: string }) {
             <b className="text-base">{dm ? perfiles[otro]?.nombre : def?.[1]}</b>
             <div className="text-[13px] text-texto-3">{dm ? "Mensaje directo · solo lo veis vosotros dos" : def?.[2]}</div>
           </div>
-          <span className="ml-auto"><Pila claves={miembrosDe(canal)} /></span>
+          <span className="ml-auto"><Pila claves={miembrosDe(canal, claves)} /></span>
         </div>
         <div ref={caja} role="log" aria-label={`Mensajes de ${nombre}`} className="flex-1 overflow-auto px-3 py-3.5 max-[820px]:max-h-[56vh] max-[820px]:px-1.5 max-[820px]:py-2.5">
           {principales.length === 0

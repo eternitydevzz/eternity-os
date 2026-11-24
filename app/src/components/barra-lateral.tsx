@@ -13,14 +13,13 @@ import { usePerfiles } from "@/lib/datos/perfiles";
 import { useSinLeer } from "@/lib/datos/sin-leer";
 import { useTareas } from "@/lib/datos/tareas";
 import { dmId } from "@/lib/formato";
-import type { ClavePersona } from "@/lib/tipos";
 
 const CLAVE_PLEGADOS = "eternity-os-plegados";
 
 // Menú agrupado y plegable con contadores reales (maqueta 720-724, 1153-1183)
 export function BarraLateral({ abierto, alCerrar }: { abierto: boolean; alCerrar: () => void }) {
   const ruta = usePathname();
-  const { yo } = usePerfiles();
+  const { yo, claves } = usePerfiles();
   const { tareas } = useTareas();
   const sinLeer = useSinLeer();
   const [plegados, setPlegados] = useState<Record<string, boolean>>({});
@@ -38,7 +37,7 @@ export function BarraLateral({ abierto, alCerrar }: { abierto: boolean; alCerrar
     try { localStorage.setItem(CLAVE_PLEGADOS, JSON.stringify(nuevos)); } catch {}
   };
 
-  const otros = (["C", "J", "T"] as ClavePersona[]).filter((k) => k !== yo.clave);
+  const otros = claves.filter((k) => k !== yo.clave);
   const misCanales = [...CANALES.map(([c]) => c), ...otros.map((k) => dmId(yo.clave, k))];
   const abiertas = tareas.filter((t) => t.estado !== "hecho");
   const cuenta = (s: Seccion) =>
