@@ -1,5 +1,6 @@
 import "server-only";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { ErrorUsuario } from "@/lib/resultado";
 
 // Respuestas de las herramientas: datos en JSON (Claude los lee bien) o un error claro en español
 export const ok = (dato: unknown): CallToolResult => ({ content: [{ type: "text", text: JSON.stringify(dato, null, 1) }] });
@@ -11,7 +12,7 @@ export async function seguroMcp(nombre: string, fn: () => Promise<CallToolResult
     return await fn();
   } catch (e) {
     console.error(`[mcp ${nombre}]`, e);
-    return fallo(e instanceof ErrorMcp ? e.message : `No se pudo hacer «${nombre}».`);
+    return fallo(e instanceof ErrorMcp || e instanceof ErrorUsuario ? e.message : `No se pudo hacer «${nombre}».`);
   }
 }
 export class ErrorMcp extends Error {}
