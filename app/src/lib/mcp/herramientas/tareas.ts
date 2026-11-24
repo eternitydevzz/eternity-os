@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { admin } from "@/lib/supabase/admin";
 import type { Perfil } from "@/lib/tipos";
-import { ErrorMcp, ok, seguroMcp } from "../comun";
+import { comprobarPersonas, ErrorMcp, ok, seguroMcp } from "../comun";
 import { CLAVE, DEP, DIA } from "../esquemas";
 
 const ESTADO = z.enum(["pendiente", "curso", "hecho"]).describe("pendiente = Por hacer, curso = En curso, hecho = Hecho");
@@ -45,6 +45,7 @@ export function herramientasTareas(s: McpServer, yo: Perfil) {
       subarea: z.string().max(60).default(""), lanzamiento_id: z.string().uuid().optional(),
     },
   }, (a) => seguroMcp("crear_tarea", async () => {
+    await comprobarPersonas(a.responsables ?? []);
     const base = admin();
     const { data, error } = await base.rpc("crear_tarea", { t: {
       titulo: a.titulo, departamento: a.departamento, subarea: a.subarea, responsables: a.responsables ?? [yo.clave],
@@ -94,6 +95,7 @@ export function herramientasTareas(s: McpServer, yo: Perfil) {
       }).partial().refine((c) => Object.keys(c).length > 0, "Manda al menos un cambio"),
     },
   }, (a) => seguroMcp("cambiar_tarea", async () => {
+    await comprobarPersonas(a.cambios.responsables ?? []);
     const { data, error } = await admin().from("tareas").update(a.cambios).eq("id", a.id).select("*").maybeSingle();
     if (error) throw new ErrorMcp("No se pudo cambiar la tarea (¿responsables o lanzamiento existen?).");
     if (!data) throw new ErrorMcp(`No existe la tarea ${a.id}.`);

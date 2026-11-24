@@ -3,11 +3,13 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { admin } from "@/lib/supabase/admin";
 import type { Perfil } from "@/lib/tipos";
-import { ErrorMcp, ok, seguroMcp } from "../comun";
+import { comprobarPersonas, ErrorMcp, ok, seguroMcp } from "../comun";
 import { DESCRIPCION_TIPOS, ESQUEMAS, PROPIOS, TIPOS, problemas, type TipoMcp } from "../esquemas";
 
 const TIPO = z.enum(TIPOS).describe(DESCRIPCION_TIPOS);
 const COLS = "id, tipo, datos, propietario, actualizado_en";
+// Personas que nombra un elemento en su campo «q» (una clave o una lista; "" = sin asignar)
+const quienes = (d: Record<string, unknown>) => [d.q].flat().filter((k): k is string => typeof k === "string" && k !== "");
 
 // Todo lo que vive en la tabla elementos (landings, lanzamientos, piezas, documentos, SOPs, dailys…): un mismo juego de herramientas
 export function herramientasElementos(s: McpServer, yo: Perfil) {
@@ -48,6 +50,7 @@ export function herramientasElementos(s: McpServer, yo: Perfil) {
   }, (a) => seguroMcp("crear_elemento", async () => {
     const v = ESQUEMAS[a.tipo].safeParse(a.datos);
     if (!v.success) throw new ErrorMcp(`Datos no válidos para ${a.tipo}: ${problemas(v.error)}`);
+    await comprobarPersonas(quienes(v.data));
     const { data, error } = await admin().from("elementos").insert({ tipo: a.tipo, datos: v.data, propietario: dueno(a.tipo) }).select(COLS).single();
     if (error) throw new ErrorMcp("No se pudo crear el elemento.");
     return ok(data);
@@ -60,6 +63,7 @@ export function herramientasElementos(s: McpServer, yo: Perfil) {
     const e = await leer(a.id);
     const v = ESQUEMAS[e.tipo].safeParse({ ...e.datos, ...a.cambios });
     if (!v.success) throw new ErrorMcp(`Cambios no válidos para ${e.tipo}: ${problemas(v.error)}`);
+    await comprobarPersonas(quienes(v.data));
     const { error } = await admin().rpc("cambiar_datos", { p_id: a.id, p_cambios: a.cambios });
     if (error) throw new ErrorMcp("No se pudo guardar el cambio.");
     return ok(await leer(a.id));
