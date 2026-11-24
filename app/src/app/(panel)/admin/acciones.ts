@@ -5,6 +5,7 @@ import { COCIENTES, METRICAS } from "@/lib/constantes";
 import { actualizarTodo, conectorDe, NOMBRES } from "@/lib/conexiones/actualizar";
 import type { ClaveConexion } from "@/lib/conexiones/tipos";
 import { claveLibre } from "@/lib/formato";
+import { claveNueva, resumenDe } from "@/lib/mcp/clave";
 import { ErrorUsuario, seguro, type Resultado } from "@/lib/resultado";
 import { soloAdmin } from "@/lib/sesion";
 import { admin } from "@/lib/supabase/admin";
@@ -132,5 +133,36 @@ export async function crearPersona(d: { nombre: string; rol: string; email: stri
       throw new ErrorUsuario("No se pudo crear el perfil");
     }
     return { clave };
+  });
+}
+
+// Clave del MCP de quien está en la app (Administración › Conexiones). La clave en claro solo sale al generarla.
+export async function estadoClaveMcp(): Promise<Resultado<{ creada_en: string; usada_en: string | null } | null>> {
+  return seguro(async () => {
+    const yo = await soloAdmin();
+    const { data, error } = await admin().from("claves_mcp").select("creada_en, usada_en").eq("perfil_id", yo.id).maybeSingle();
+    if (error) throw new ErrorUsuario("No se pudo leer la clave");
+    return data;
+  });
+}
+
+// Genera una clave nueva (si había otra, deja de valer)
+export async function generarClaveMcp(): Promise<Resultado<string>> {
+  return seguro(async () => {
+    const yo = await soloAdmin();
+    const clave = claveNueva();
+    const { error } = await admin().from("claves_mcp")
+      .upsert({ perfil_id: yo.id, resumen: resumenDe(clave), creada_en: new Date().toISOString(), usada_en: null });
+    if (error) throw new ErrorUsuario("No se pudo generar la clave");
+    return clave;
+  });
+}
+
+export async function quitarClaveMcp(): Promise<Resultado<null>> {
+  return seguro(async () => {
+    const yo = await soloAdmin();
+    const { error } = await admin().from("claves_mcp").delete().eq("perfil_id", yo.id);
+    if (error) throw new ErrorUsuario("No se pudo quitar la clave");
+    return null;
   });
 }

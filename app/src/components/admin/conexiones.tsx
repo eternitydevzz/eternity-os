@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ComponentType } from "react";
 import { Bot, Eye, LayoutDashboard, Megaphone, RefreshCw, Sparkles } from "lucide-react";
+import { ClaveMcp } from "@/components/admin/clave-mcp";
 import { toast } from "@/components/toasts";
 import { Insignia } from "@/components/ui";
 import { actualizarMetricas, conectar, desconectar, estadoConexiones, probarConexion, type EstadoConexion } from "@/app/(panel)/admin/acciones";
@@ -44,6 +45,7 @@ export function Conexiones() {
 
   return (
     <>
+      <ClaveMcp />
       <div className="mb-3.5 flex flex-wrap items-center gap-3">
         <p className="flex-1 text-sm text-texto-3">De aquí salen los datos reales de la app. Las claves se prueban al conectar y se guardan cifradas en el servidor; no se vuelven a enseñar.</p>
         <button className="btn-secundario min-h-[34px] px-3 py-[7px] text-[12.5px]" onClick={() => void actualizar()} disabled={actualizando}>

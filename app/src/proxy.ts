@@ -7,6 +7,8 @@ import { politicaCsp } from "@/lib/csp";
 export async function proxy(request: NextRequest) {
   // La tarea diaria (Vercel Cron) llama sin sesión; la ruta comprueba CRON_SECRET
   if (request.nextUrl.pathname.startsWith("/api/cron/")) return NextResponse.next();
+  // El MCP llama sin sesión; la ruta comprueba la clave del MCP (Authorization: Bearer eos_…)
+  if (request.nextUrl.pathname === "/api/mcp") return NextResponse.next();
   // Un nonce nuevo en cada petición; Next lo lee de la cabecera CSP de la petición
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const csp = politicaCsp(nonce);
