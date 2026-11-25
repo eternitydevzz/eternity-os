@@ -21,3 +21,11 @@ export async function soloAdmin(): Promise<Perfil> {
   if (!yo.es_admin) throw new ErrorUsuario("Solo el administrador puede hacer esto");
   return yo;
 }
+
+// Solo Cristian (Cristian, 25 nov: la ficha de acceso de las personas solo la ve él). C es Cristian y la clave
+// no se puede cambiar desde el navegador (grant de perfiles), así que basta con mirar la clave.
+export async function soloCristian(): Promise<Perfil> {
+  const yo = await soloAdmin();
+  if (yo.clave !== "C") throw new ErrorUsuario("Solo Cristian puede hacer esto");
+  return yo;
+}

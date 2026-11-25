@@ -16,11 +16,11 @@ const FONDO: Record<ClavePersona, string> = {
 const CLAVE_ULTIMO = "eternity-os-ultimo";
 const CLAVE_CARGA = "eternity-os-carga";
 
-export function Formulario({ perfiles }: { perfiles: PerfilLogin[] }) {
+export function Formulario({ perfiles, aviso = "" }: { perfiles: PerfilLogin[]; aviso?: string }) {
   const router = useRouter();
   const [elegido, setElegido] = useState<ClavePersona>(perfiles[0]?.clave ?? "C");
   const [contrasena, setContrasena] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(aviso);
   const [enviando, setEnviando] = useState(false);
   const [carga, setCarga] = useState<"ver" | "saliendo" | "no">("no");
 

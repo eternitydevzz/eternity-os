@@ -42,7 +42,8 @@ export async function proxy(request: NextRequest) {
   const user = data?.claims?.sub;
 
   const ruta = request.nextUrl.pathname;
-  if (!user && !ruta.startsWith("/login")) {
+  // /auth/confirmar es la puerta del enlace mágico: se entra sin sesión y es la que la crea
+  if (!user && !ruta.startsWith("/login") && ruta !== "/auth/confirmar") {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";

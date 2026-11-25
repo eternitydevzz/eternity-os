@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ListChecks, UserPlus } from "lucide-react";
+import { KeyRound, ListChecks, UserPlus } from "lucide-react";
 import { crearPersona } from "@/app/(panel)/admin/acciones";
+import { FichaAcceso } from "@/components/admin/acceso";
 import { Modal } from "@/components/modal";
 import { toast } from "@/components/toasts";
 import { Avatar } from "@/components/avatar";
@@ -20,12 +21,15 @@ export function Personas() {
   const { perfiles, yo, claves } = usePerfiles();
   const { tareas } = useTareas();
   const [anadiendo, setAnadiendo] = useState(false);
+  const [acceso, setAcceso] = useState<ClavePersona | null>(null);
+  const esCristian = yo.clave === "C"; // la ficha de acceso solo es para Cristian (el servidor lo vuelve a comprobar)
   return (
     <>
     <div className="mb-4 flex justify-end">
       <button type="button" className="btn-primario" onClick={() => setAnadiendo(true)}><UserPlus className="h-4 w-4" aria-hidden="true" />Añadir persona</button>
     </div>
     {anadiendo && <VentanaPersona onCerrar={() => setAnadiendo(false)} />}
+    {acceso && perfiles[acceso] && <FichaAcceso key={acceso} p={perfiles[acceso]} onCerrar={() => setAcceso(null)} />}
     <div className="grid gap-4 min-[1181px]:grid-cols-3 min-[821px]:grid-cols-2">
       {claves.map((k: ClavePersona) => {
         const p = perfiles[k];
@@ -46,6 +50,11 @@ export function Personas() {
             </div>
             {/* shortcut: lleva a Mis tareas sin filtrar por la persona; filtrar depende de cómo lo haga el agente A */}
             <Link href="/tareas" className="btn-secundario mt-[18px] w-full justify-center"><ListChecks className="h-4 w-4" aria-hidden="true" />Ver sus tareas</Link>
+            {esCristian && (
+              <button type="button" className="btn-secundario mt-2 w-full justify-center" onClick={() => setAcceso(k)}>
+                <KeyRound className="h-4 w-4" aria-hidden="true" />Acceso
+              </button>
+            )}
           </div>
         );
       })}

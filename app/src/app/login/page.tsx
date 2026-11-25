@@ -8,7 +8,8 @@ import type { ClavePersona } from "@/lib/tipos";
 export const metadata = { title: "Entrar · Eternity OS" };
 
 // Pantalla de entrada (maqueta 694-716): los 3 perfiles, la contraseña y «Entrar»
-export default async function Login() {
+export default async function Login({ searchParams }: PageProps<"/login">) {
+  const { enlace } = await searchParams;
   const { data } = await (await servidor()).auth.getUser();
   if (data.user) redirect("/inicio");
   const { data: perfiles } = await admin().from("perfiles").select("clave, nombre, foto_url").order("clave");
@@ -17,5 +18,5 @@ export default async function Login() {
     ;
   const orden = ordenClaves(lista.map((p) => p.clave));
   lista.sort((a, b) => orden.indexOf(a.clave) - orden.indexOf(b.clave));
-  return <Formulario perfiles={lista} />;
+  return <Formulario perfiles={lista} aviso={enlace === "caducado" ? "Ese enlace ya se usó o ha caducado. Pide otro a Cristian." : ""} />;
 }
