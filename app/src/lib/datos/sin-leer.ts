@@ -13,7 +13,7 @@ const MENSAJES = { tabla: "mensajes" };
 export function useSinLeer(): Record<string, number> {
   const { yo } = usePerfiles();
   const { filas: mensajes } = useTabla<Mensaje>(MENSAJES);
-  const o = useMemo(() => ({ tabla: "lecturas", filtro: { columna: "persona", valor: yo.id }, clave: "canal" }), [yo.id]);
+  const o = useMemo(() => ({ tabla: "lecturas", filtro: { columna: "persona", valor: yo.id }, clave: "canal", enVivo: false as const }), [yo.id]);
   const { filas: lecturas } = useTabla<Lectura>(o);
   return useMemo(() => {
     const hasta = Object.fromEntries(lecturas.map((l) => [l.canal, l.leido_hasta]));

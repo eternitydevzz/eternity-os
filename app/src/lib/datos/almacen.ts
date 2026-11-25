@@ -13,6 +13,7 @@ type Opciones = {
   filtro?: { columna: string; valor: string }; // también se usa para la suscripción en vivo
   clave?: string; // columna que identifica la fila (por defecto "id")
   orden?: { columna: string; asc: boolean };
+  enVivo?: false; // tablas sin cambios en vivo en Supabase (lecturas): se cargan al abrir y al volver a la pestaña
 };
 type Almacen = {
   filas: Fila[];
@@ -74,6 +75,7 @@ function crear(o: Opciones): Almacen {
     let canal: ReturnType<typeof supabase.channel> | null = null;
     let cerrado = false;
     void (async () => {
+      if (o.enVivo === false) return void a.recargar();
       // La conexión en vivo tiene que ir con la sesión del usuario: sin ella entra como anónimo y las reglas
       // por fila no le dejan ver ningún cambio (pasaba al suscribirse antes de que la sesión estuviera cargada)
       const { data } = await supabase.auth.getSession();
