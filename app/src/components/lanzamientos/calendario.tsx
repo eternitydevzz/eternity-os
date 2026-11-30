@@ -9,6 +9,7 @@ import { Vacio } from "@/components/vacio";
 import type { useColeccion } from "@/lib/datos/coleccion";
 import { usePerfiles } from "@/lib/datos/perfiles";
 import { corto, isoDe, urlValida } from "@/lib/formato";
+import { cambiosOrdenDia, ordenDia } from "@/lib/orden";
 import { navegador } from "@/lib/supabase/navegador";
 import type { CanalPieza, ClavePersona, Elemento, Lanzamiento, MediaPieza, Pieza } from "@/lib/tipos";
 import { enRango, type Fase } from "./fases";
@@ -33,10 +34,22 @@ const p2 = (n: number) => String(n).padStart(2, "0");
 // Por hora; las que no tienen hora, al final
 const porHora = (a: Elemento<Pieza>, b: Elemento<Pieza>) => (a.datos.hora || "99").localeCompare(b.datos.hora || "99");
 const fallo = (texto = "No se pudo guardar. Revisa la conexión.") => toast(texto, { tipo: "error" });
+// Las piezas de un día como se ven: por hora y, si alguien las ordenó arrastrando, por ese orden (Cristian, 29 nov)
+const enOrden = (xs: Elemento<Pieza>[]) => ordenDia([...xs].sort(porHora), (z) => z.datos.orden);
+// Guarda el orden nuevo de un día (solo las que cambian de sitio). Devuelve los cambios hechos.
+async function guardarOrden(col: Col<Pieza>, dia: Elemento<Pieza>[], desde: number, hasta: number) {
+  const cambios = cambiosOrdenDia(dia, desde, hasta, (z) => z.datos.orden);
+  try { await Promise.all(cambios.map(([z, i]) => col.cambiar(z.id, { orden: i }))); }
+  catch { fallo("No se pudo guardar el orden. Revisa la conexión."); }
+  return cambios;
+}
 
 export type AbrirPieza = (id: string | null, pre?: Partial<Pieza>) => void;
 
-function BotonPieza({ z, grande, alAbrir, alArrastrar }: { z: Elemento<Pieza>; grande?: boolean; alAbrir: AbrirPieza; alArrastrar: (id: string | null) => void }) {
+function BotonPieza({ z, grande, alAbrir, alArrastrar, soltar }: {
+  z: Elemento<Pieza>; grande?: boolean; alAbrir: AbrirPieza; alArrastrar: (id: string | null) => void;
+  soltar?: { encima: boolean; sobre: () => boolean; fuera: () => void; alSoltar: () => void }; // soltar otra pieza encima = ponerla en su sitio
+}) {
   const { perfiles } = usePerfiles();
   const { canal, t, est, q, hora } = z.datos;
   const c = CANALES_L[canal];
@@ -47,9 +60,12 @@ function BotonPieza({ z, grande, alAbrir, alArrastrar }: { z: Elemento<Pieza>; g
       draggable
       onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", z.id); alArrastrar(z.id); e.currentTarget.classList.add("opacity-40"); }}
       onDragEnd={(e) => { alArrastrar(null); e.currentTarget.classList.remove("opacity-40"); }}
+      onDragOver={(e) => { if (!soltar?.sobre()) return; e.preventDefault(); e.stopPropagation(); }}
+      onDragLeave={() => soltar?.fuera()}
+      onDrop={(e) => { if (!soltar) return; e.preventDefault(); e.stopPropagation(); soltar.alSoltar(); }}
       onClick={(e) => { e.stopPropagation(); alAbrir(z.id); }}
       title={`${c.n}: ${t}${est ? " · " + EST_P[est] : ""}${q ? " · " + (perfiles[q]?.nombre ?? "") : ""}`}
-      className={`mt-1 block w-full rounded-[7px] text-left font-semibold ${c.tono} ${grande ? "whitespace-normal px-2.5 py-2 text-[13px]" : "truncate px-[7px] py-1 text-[11.5px]"}`}
+      className={`mt-1 block w-full rounded-[7px] text-left font-semibold ${c.tono} ${soltar?.encima ? "ring-2 ring-primario" : ""} ${grande ? "whitespace-normal px-2.5 py-2 text-[13px]" : "truncate px-[7px] py-1 text-[11.5px]"}`}
     >
       <I className="mr-[3px] inline h-[11px] w-[11px] align-[-1.5px]" aria-hidden="true" />{hora ? `${hora} · ` : ""}{t}
     </button>
@@ -68,11 +84,15 @@ export function CalendarioLanz({ L, piezas, col, fijo, fase, alAbrir }: {
   const [nueva, setNueva] = useState<Nueva | null>(null);
   const [arrastrada, setArrastrada] = useState<string | null>(null);
   const [sobre, setSobre] = useState<string | null>(null);
+  const [sobrePieza, setSobrePieza] = useState<string | null>(null);
 
   const { y, m } = mes;
   const hueco = (new Date(y, m, 1).getDay() + 6) % 7, diasMes = new Date(y, m + 1, 0).getDate(), hoy = isoDe(new Date());
   const nombreMes = new Date(y, m, 1).toLocaleDateString("es-ES", { month: "long" });
-  const visibles = piezas.filter((z) => (fijo ? z.datos.canal === fijo : filtro[z.datos.canal]) && (!fase || enRango(fase, z.datos.f))).sort(porHora);
+  const seVe = (z: Elemento<Pieza>) => (fijo ? z.datos.canal === fijo : filtro[z.datos.canal]) && (!fase || enRango(fase, z.datos.f));
+  const visibles = piezas.filter(seVe).sort(porHora);
+  // El orden se calcula con todas las piezas del día (también las de otros canales), para que filtrar no lo descoloque
+  const delDia = (iso: string) => enOrden(piezas.filter((z) => z.datos.f === iso)).filter(seVe);
   const enLanz = (iso: string) => (fase ? enRango(fase, iso) : iso >= L.datos.ini && iso <= L.datos.fin);
 
   const abrirRapida = (iso: string, canal?: CanalPieza) => setNueva((v) => {
@@ -100,6 +120,23 @@ export function CalendarioLanz({ L, piezas, col, fijo, fase, alAbrir }: {
       toast(`«${z.datos.t}» pasa al ${corto(f)}`, { deshacer: () => void col.cambiar(id, { f: antes }).catch(() => fallo("No se pudo deshacer.")) });
     } catch { fallo("No se pudo mover la pieza. Revisa la conexión."); }
   }
+
+  // Soltar una pieza encima de otra: en el mismo día se pone en su sitio; en otro día, pasa a ese día
+  async function reordenar(id: string, destino: Elemento<Pieza>) {
+    const z = piezas.find((x) => x.id === id);
+    if (!z || z.id === destino.id) return;
+    if (z.datos.f !== destino.datos.f) return mover(id, destino.datos.f);
+    const dia = enOrden(piezas.filter((x) => x.datos.f === z.datos.f));
+    const antes = dia.map((x) => [x.id, x.datos.orden ?? null] as const);
+    const hechos = await guardarOrden(col, dia, dia.indexOf(z), dia.indexOf(destino));
+    if (hechos.length) toast(`«${z.datos.t}» cambia de sitio`, { deshacer: () => void Promise.all(antes.map(([i, o]) => col.cambiar(i, { orden: o }))).catch(() => fallo("No se pudo deshacer.")) });
+  }
+  const soltarEn = (z: Elemento<Pieza>) => ({
+    encima: sobrePieza === z.id,
+    sobre: () => { if (!arrastrada || arrastrada === z.id) return false; setSobrePieza(z.id); setSobre(null); return true; },
+    fuera: () => setSobrePieza((s) => (s === z.id ? null : s)),
+    alSoltar: () => { if (arrastrada) void reordenar(arrastrada, z); setArrastrada(null); setSobrePieza(null); },
+  });
 
   const teclas = (e: React.KeyboardEvent) => {
     e.stopPropagation();
@@ -160,7 +197,7 @@ export function CalendarioLanz({ L, piezas, col, fijo, fase, alAbrir }: {
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
-        {visibles.filter((z) => z.datos.f === iso).map((z) => <BotonPieza key={z.id} z={z} alAbrir={alAbrir} alArrastrar={setArrastrada} />)}
+        {delDia(iso).map((z) => <BotonPieza key={z.id} z={z} alAbrir={alAbrir} alArrastrar={setArrastrada} soltar={soltarEn(z)} />)}
         {nueva?.f === iso && creador(i)}
       </div>,
     );
@@ -200,7 +237,7 @@ export function CalendarioLanz({ L, piezas, col, fijo, fase, alAbrir }: {
           <b className="min-w-40 text-center text-[17px]">{nombreMes[0].toUpperCase() + nombreMes.slice(1)} {y}</b>
           <button type="button" className="grid h-9 w-9 place-items-center rounded-xl text-texto-2 hover:bg-panel-2" aria-label="Mes siguiente" onClick={() => irMes(1)}><ChevronRight className="h-[18px] w-[18px]" /></button>
           <span className="ml-auto text-[12.5px] text-texto-3">
-            Clic en un día para añadir · arrastra para cambiar de día · {fase ? `resaltada la fase «${fase[0]}»` : "los días del lanzamiento van resaltados"}
+            Clic en un día para añadir · arrastra para cambiar de día o de orden · {fase ? `resaltada la fase «${fase[0]}»` : "los días del lanzamiento van resaltados"}
           </span>
         </div>
         <div className="overflow-x-auto max-[820px]:hidden">
@@ -218,7 +255,7 @@ export function CalendarioLanz({ L, piezas, col, fijo, fase, alAbrir }: {
           {dias.length ? dias.map((f) => (
             <div key={f} className="border-b border-borde py-3">
               <b>{corto(f)}</b>
-              {delMes.filter((z) => z.datos.f === f).map((z) => <BotonPieza key={z.id} z={z} grande alAbrir={alAbrir} alArrastrar={() => {}} />)}
+              {delDia(f).map((z) => <BotonPieza key={z.id} z={z} grande alAbrir={alAbrir} alArrastrar={() => {}} />)}
             </div>
           )) : <Vacio icono="calendar" texto="No hay piezas en este mes" />}
         </div>
@@ -290,7 +327,19 @@ export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzam
     } catch { fallo("No se pudo quitar. Revisa la conexión."); }
   }
 
-  const delDia = col.items.filter((x) => x.datos.l === L.id && x.datos.f === z.f).sort(porHora);
+  const delDia = enOrden(col.items.filter((x) => x.datos.l === L.id && x.datos.f === z.f));
+  const [arrastrado, setArrastrado] = useState<string | null>(null);
+  const [encima, setEncima] = useState<string | null>(null);
+  // Arrastrar un mensaje de la lista para cambiarlo de sitio (el mismo orden que el calendario)
+  async function soltarMensaje(destino: string) {
+    const desde = delDia.findIndex((x) => x.id === arrastrado), hasta = delDia.findIndex((x) => x.id === destino);
+    setArrastrado(null); setEncima(null);
+    if (desde < 0 || hasta < 0 || desde === hasta) return;
+    const hechos = await guardarOrden(col, delDia, desde, hasta);
+    // El que está abierto lleva su copia de los datos: se le pone el orden nuevo para que «Guardar» no lo pise
+    const abierto = hechos.find(([x]) => x.id === idAct);
+    if (abierto) cambia({ orden: abierto[1] });
+  }
 
   // × de la lista: borra al instante (con «Deshacer»). Si es el que se edita, se abre otro del día o uno nuevo.
   async function borrarMensaje(el: Elemento<Pieza> | null) {
@@ -364,7 +413,14 @@ export function VentanaPieza({ L, col, id, pre, onCerrar }: { L: Elemento<Lanzam
             const on = m.id === idAct;
             const C = CANALES_L[m.d.canal];
             return (
-              <div key={m.id ?? "nuevo"} className={`mb-2 overflow-hidden rounded-[14px] border ${on ? "border-primario bg-primario-suave" : "border-borde"}`}>
+              <div key={m.id ?? "nuevo"}
+                draggable={!!m.id} title={m.id ? "Arrastra para cambiar el orden" : undefined}
+                onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", m.id ?? ""); setArrastrado(m.id); }}
+                onDragEnd={() => { setArrastrado(null); setEncima(null); }}
+                onDragOver={(e) => { if (!arrastrado || !m.id || arrastrado === m.id) return; e.preventDefault(); setEncima(m.id); }}
+                onDragLeave={() => setEncima((s) => (s === m.id ? null : s))}
+                onDrop={(e) => { if (!m.id) return; e.preventDefault(); void soltarMensaje(m.id); }}
+                className={`mb-2 overflow-hidden rounded-[14px] border ${on ? "border-primario bg-primario-suave" : "border-borde"} ${encima === m.id ? "ring-2 ring-primario" : ""} ${arrastrado === m.id ? "opacity-40" : ""}`}>
                 <div className="flex items-center pr-1.5">
                   <button type="button" onClick={() => { if (!on) void ir(m.el); }} aria-expanded={on}
                     className="flex min-w-0 flex-1 items-center gap-2 py-2.5 pl-3 pr-1 text-left text-sm font-semibold">

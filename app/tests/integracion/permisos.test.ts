@@ -1,4 +1,5 @@
 // Corre en GitHub contra un Supabase local (sin Docker en el Mac). Crea sus propias cuentas de prueba.
+import "../apoyo/solo-local"; // primero: se niega a correr contra la base real
 import { beforeAll, expect, test } from "vitest";
 import { randomBytes } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";

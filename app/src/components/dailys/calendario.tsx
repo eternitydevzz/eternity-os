@@ -11,6 +11,7 @@ import { horaDaily, laborable, tocaDaily } from "@/components/dailys/dailys";
 import { useColeccion } from "@/lib/datos/coleccion";
 import { usePerfiles } from "@/lib/datos/perfiles";
 import { corto, desdeIso, diaLargo, isoDe } from "@/lib/formato";
+import { cambiosOrdenDia, ordenDia } from "@/lib/orden";
 import type { ClavePersona, ConfigDailys, Daily, Elemento, ExtraDaily } from "@/lib/tipos";
 
 const DEFECTO: ConfigDailys = { hora: "09:30", canceladas: [], horas: {}, extras: [] };
@@ -58,7 +59,12 @@ export function CalendarioDailys({ cfg, guardar, dailys, alSubir, alVer, alExtra
   const hueco = (new Date(y, m, 1).getDay() + 6) % 7, diasMes = new Date(y, m + 1, 0).getDate();
   const primera = dailys.map((x) => x.datos.f).sort()[0] || hoy; // antes de la primera grabación no se marca «sin grabación»
 
-  const delDia = (iso: string, grande = false): ReactNode[] => {
+  const [arrastrada, setArrastrada] = useState<string | null>(null); // "f" (la daily) o "x:<id>" (una llamada), con su día: "<iso>|<ref>"
+  const [encima, setEncima] = useState<string | null>(null);
+
+  // Lo de un día en orden: la daily y las llamadas por hora; si alguien lo ordenó arrastrando, por ese orden (Cristian, 29 nov)
+  type Cosa = { ref: string; orden?: number | null; nodo: ReactNode };
+  const cosasDe = (iso: string, grande = false): Cosa[] => {
     const g = grande ? ` ${GRANDE}` : "";
     const rec = dailys.find((x) => x.datos.f === iso);
     const parar = (f: () => void) => (e: React.MouseEvent) => { e.stopPropagation(); f(); };
@@ -71,11 +77,40 @@ export function CalendarioDailys({ cfg, guardar, dailys, alSubir, alVer, alExtra
     ) : iso >= primera ? (
       <button key="f" className={`${EV} ${TONOS.neutro}${g}`} onClick={parar(() => alSubir(iso))} title="Subir la grabación de este día"><Upload />Sin grabación</button>
     ) : null;
-    const extras = cfg.extras.filter((x) => x.f === iso).sort((a, b) => a.hora.localeCompare(b.hora)).map((x) => (
-      <button key={x.id} className={`${EV} ${TONOS.morado}${g}`} onClick={parar(() => alExtra({ id: x.id }))} title={x.t}><Phone />{x.hora} · {x.t}</button>
-    ));
-    return fija ? [fija, ...extras] : extras;
+    const extras = cfg.extras.filter((x) => x.f === iso).sort((a, b) => a.hora.localeCompare(b.hora)).map((x): Cosa => ({
+      ref: "x:" + x.id, orden: x.orden,
+      nodo: <button className={`${EV} ${TONOS.morado}${g}`} onClick={parar(() => alExtra({ id: x.id }))} title={x.t}><Phone />{x.hora} · {x.t}</button>,
+    }));
+    return ordenDia<Cosa>([...(fija ? [{ ref: "f", orden: cfg.ordenFija?.[iso], nodo: fija }] : []), ...extras], (c) => c.orden);
   };
+
+  // Soltar una cosa encima de otra del mismo día: se pone en su sitio (la daily guarda su sitio en ordenFija)
+  async function reordenar(iso: string, ref: string, destino: string) {
+    const cosas = cosasDe(iso), desde = cosas.findIndex((c) => c.ref === ref), hasta = cosas.findIndex((c) => c.ref === destino);
+    const cambios = desde < 0 || hasta < 0 ? [] : cambiosOrdenDia(cosas, desde, hasta, (c) => c.orden);
+    if (!cambios.length) return;
+    const nuevo = new Map(cambios.map(([c, i]) => [c.ref, i]));
+    const antes = { extras: cfg.extras, ordenFija: cfg.ordenFija ?? {} };
+    const extras = cfg.extras.map((x) => (nuevo.has("x:" + x.id) ? { ...x, orden: nuevo.get("x:" + x.id) } : x));
+    const ordenFija = nuevo.has("f") ? { ...antes.ordenFija, [iso]: nuevo.get("f")! } : antes.ordenFija;
+    try { await guardar({ extras, ordenFija }); } catch { return; }
+    toast(`Orden del ${corto(iso)} cambiado`, { deshacer: () => void guardar(antes).catch(() => {}) });
+  }
+
+  const delDia = (iso: string, grande = false): ReactNode[] => cosasDe(iso, grande).map((c) => {
+    const yo = `${iso}|${c.ref}`;
+    return (
+      <div key={c.ref} draggable title="Arrastra para cambiar el orden"
+        className={`rounded-[7px] ${arrastrada === yo ? "opacity-40" : ""} ${encima === yo ? "ring-2 ring-primario" : ""}`}
+        onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", yo); setArrastrada(yo); }}
+        onDragEnd={() => { setArrastrada(null); setEncima(null); }}
+        onDragOver={(e) => { if (!arrastrada?.startsWith(iso + "|") || arrastrada === yo) return; e.preventDefault(); setEncima(yo); }}
+        onDragLeave={() => setEncima((s) => (s === yo ? null : s))}
+        onDrop={(e) => { e.preventDefault(); if (arrastrada) void reordenar(iso, arrastrada.slice(11), c.ref); setArrastrada(null); setEncima(null); }}>
+        {c.nodo}
+      </div>
+    );
+  });
 
   const crearExtra = async () => {
     if (!nueva) return;
@@ -164,7 +199,7 @@ export function CalendarioDailys({ cfg, guardar, dailys, alSubir, alVer, alExtra
           <button className="grid h-9 w-9 place-items-center rounded-[14px] hover:bg-panel-2" aria-label="Mes anterior" onClick={() => mover(-1)}><ChevronLeft className="h-5 w-5" /></button>
           <b className="min-w-[160px] text-center text-[17px]">{mayus(new Date(y, m, 1).toLocaleDateString("es-ES", { month: "long" }))} {y}</b>
           <button className="grid h-9 w-9 place-items-center rounded-[14px] hover:bg-panel-2" aria-label="Mes siguiente" onClick={() => mover(1)}><ChevronRight className="h-5 w-5" /></button>
-          <span className="ml-auto text-[13px] text-texto-3">Verde = con grabación · toca una daily para cambiarle la hora o cancelarla · clic en un día para añadir una llamada extra</span>
+          <span className="ml-auto text-[13px] text-texto-3">Verde = con grabación · toca una daily para cambiarle la hora o cancelarla · clic en un día para añadir una llamada extra · arrastra para cambiar el orden</span>
         </div>
         <div className="overflow-x-auto max-[820px]:hidden">
           <div className="grid min-w-[720px] grid-cols-[repeat(7,minmax(100px,1fr))] gap-1.5">

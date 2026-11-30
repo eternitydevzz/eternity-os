@@ -40,11 +40,12 @@ export async function verClave(id: string): Promise<Resultado<string>> {
   });
 }
 
-// Cambiar o borrar: quien esté en «Quién la ve», o el administrador
-async function puedeCambiar(id: string) {
+// Editar: solo quien esté en «Quién la ve» (al guardar, quien edita pasa a verla: un admin no puede colarse así).
+// Borrar: esas personas o un admin, para limpiar una que ya nadie ve (Cristian, 29 nov 2026).
+async function puedeCambiar(id: string, { borrar = false } = {}) {
   const yo = await sesion();
   const { data } = await admin().from("claves").select("quien_ve").eq("id", id).maybeSingle();
-  if (!data || !(yo.es_admin || puedeVer(yo.clave, data.quien_ve))) throw new ErrorUsuario(SIN_ACCESO);
+  if (!data || !(puedeVer(yo.clave, data.quien_ve) || (borrar && yo.es_admin))) throw new ErrorUsuario(SIN_ACCESO);
   return yo;
 }
 
@@ -72,7 +73,7 @@ export async function guardarClave(d: { id?: string; servicio: string; usuario: 
 
 export async function borrarClave(id: string): Promise<Resultado<null>> {
   return seguro(async () => {
-    await puedeCambiar(id);
+    await puedeCambiar(id, { borrar: true });
     const { error } = await admin().from("claves").delete().eq("id", id);
     if (error) throw new Error(error.message);
     return null;

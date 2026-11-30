@@ -1,23 +1,23 @@
 # Eternity OS · Lo pendiente
 
-**Estado (13 nov 2026):** la app está construida y publicada en **https://os.eternity.llc** (commit `eebc1d2`; tests de GitHub y Vercel en verde). Las Tareas 0, 1, 2, A-H y 11 están hechas. Este archivo solo deja lo que falta.
+**Estado (29 nov 2026):** la app está publicada en **https://os.eternity.llc**. Este archivo solo deja lo que falta y un resumen de lo hecho.
 
-El plan completo (tareas, reglas, prompts de los agentes y decisiones) está en el historial de git: `git show eebc1d2:PLAN.md`. La especificación sigue en [`specs/001-eternity-os/`](specs/001-eternity-os/) y la maqueta en `maqueta.html`.
+El plan completo original (tareas, reglas, prompts y decisiones) está en el historial de git: `git show eebc1d2:PLAN.md`. La especificación sigue en [`specs/001-eternity-os/`](specs/001-eternity-os/) y la maqueta en `maqueta.html`.
+
+## Regla de seguridad (29 nov)
+
+- En el Mac solo se corren los tests unitarios: `npx vitest run tests/unit`. **`app/.env.local` apunta a la base real.**
+- Los de integración solo corren en GitHub (Supabase local). Desde el 29 nov se niegan a arrancar si la base no es local (`app/tests/apoyo/solo-local.ts`).
+- El 29 nov se corrieron por error contra la base real, borraron los perfiles de C, J y T y se restauró la copia de ese día de las 10:23 UTC. No se perdió nada.
 
 ## 1. Arranque real (lo hace Cristian)
 
-- [ ] **Accesos de José y Thiago:** mandarles el mensaje con su contraseña temporal (los textos ya están escritos en la sesión del 13 nov). Entran en `os.eternity.llc`, eligen su perfil y la cambian en **Mi perfil**.
-- [ ] **Cambiar las 3 contraseñas temporales** (la de Cristian también): quedaron escritas en el chat.
-- [ ] **Borrar** `app/scripts/salida/accesos.csv` cuando los tres las hayan cambiado.
-- [ ] **Conexiones:** en Administración › Conexiones pegar las claves (Dashboard, Meta, Claude y ChatGPT) y pulsar «Probar» en cada una.
+- [x] Accesos de José y Thiago; las 3 contraseñas temporales cambiadas.
+- [ ] **Borrar** `app/scripts/salida/accesos.csv` (ya se puede: las contraseñas que tiene ya no valen).
+- [x] Supabase: registro de cuentas nuevas cerrado.
+- [x] Prueba con dos cuentas a la vez (chat en vivo, privados, notas, menciones, mover notas).
+- [ ] **Conexiones:** en Administración › Conexiones pegar las claves (Dashboard, Meta, Claude y ChatGPT) y pulsar «Probar». El 29 nov la tabla `conexiones` estaba vacía: ninguna conectada.
 - [ ] **Métricas:** «Actualizar ahora» con 60 días y comparar una semana de Ventas con el dashboard (referencia del 13 nov, 9-12 nov: 122 llamadas, 19 agendas, 3 no-show).
-- [ ] **Prueba con dos cuentas a la vez** (Cristian y José en dos navegadores):
-  - un mensaje en #general aparece en el otro sin recargar y sube su contador;
-  - Thiago no ve el directo Cristian-José;
-  - la nota personal de uno no la ve el otro;
-  - mencionar a José en un comentario le llega a su campana;
-  - arrastrar una nota del calendario de Ventas a otro día y verla moverse en el otro.
-- [ ] **Supabase:** cerrar el registro de cuentas nuevas (Authentication → Sign In / Providers → «Allow new users to sign up» desactivado).
 
 ## 2. Lo que falta saber
 
@@ -28,10 +28,8 @@ El plan completo (tareas, reglas, prompts de los agentes y decisiones) está en 
 
 ## 3. Sin probar con datos reales
 
-- Conectores de Meta (Windsor.ai y token), Claude y ChatGPT. El del dashboard sí respondió con el token real.
-- Todo lo que pide dos personas a la vez (apartado 1).
-- Mover una nota del calendario de día con el ratón.
-- Los últimos cambios (sin barras de desplazamiento, sistemas nuevos, colores de Inicio) vistos con sesión.
+- Conectores de Meta (Windsor.ai y token), Claude y ChatGPT.
+- **Ordenar arrastrando dentro de un día (29 nov)** en Lanzamientos (calendario y «Mensajes del día»), Departamentos y Dailys: hecho y con tests, sin probar en el navegador con sesión. En móvil no se puede arrastrar.
 
 ## 4. Diferencias pequeñas con la maqueta (opcionales; Cristian decide si se arreglan)
 
@@ -43,3 +41,23 @@ El plan completo (tareas, reglas, prompts de los agentes y decisiones) está en 
 - En Lanzamientos arriba pone «empieza en 11 días» y en el resumen «10 días y 17 h».
 - Las contraseñas guardadas no van en vivo: se recargan al abrir la pestaña.
 - El chat no pone el chip «Tarea M10» en un mensaje pasado a tarea.
+
+## 5. Hecho después del 13 nov (resumen; el detalle en `git log`)
+
+- **14 nov:**
+  - ordenar arrastrando las tarjetas del tablero, las pestañas, las subáreas y las subtareas;
+  - Ctrl+Z para deshacer las últimas 10 acciones;
+  - check y borrado rápido en las tarjetas;
+  - piezas con varios mensajes del día, cualquier archivo y links;
+  - pestaña Documentos en Lanzamientos;
+  - editar las fases del lanzamiento.
+- **24 nov:**
+  - añadir personas desde Administración (ya no solo C, J y T; entra Jordi, clave O);
+  - privados con personas nuevas;
+  - MCP para Claude Code con una clave por administrador (todo lo de un admin);
+  - Next.js 16.4.6.
+- **25 nov:** ficha de acceso de cada persona, solo para Cristian (email, contraseña, enlace mágico y rol).
+- **29 nov:**
+  - ordenar arrastrando dentro de un día en todos los calendarios (columna nueva `tareas.orden_dia`, ya aplicada en la base);
+  - freno en los tests de integración;
+  - contraseñas guardadas: un admin ya no puede editar una que no ve (solo borrarla).

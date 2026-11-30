@@ -1,5 +1,6 @@
 // Corre en GitHub contra un Supabase local. Sin cuentas reales: se finge la sesión de cada persona
 // (sesion() es lo único que dice quién pide) y las acciones van a la base con el cliente admin, como en la app.
+import "../apoyo/solo-local"; // primero: se niega a correr contra la base real
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { randomBytes } from "node:crypto";
 import type { Perfil } from "@/lib/tipos";
@@ -51,6 +52,14 @@ test("José no la cambia ni la borra; editar sin secreto no lo cambia", async ()
   const r = await comoCristian(() => guardarClave({ id, servicio: "PRUEBA-E Vercel 2", usuario: "dev@x", secreto: "", quien_ve: ["J"] }));
   expect(r.ok && r.dato.quien_ve).toEqual(["C", "J"]);
   expect(await comoJose(() => verClave(id))).toEqual({ ok: true, dato: "S3creta!" });
+});
+test("un admin que no la ve no la puede editar (pasaría a verla), pero sí borrar", async () => {
+  const jordi = perfil("O", "Jordi", true);
+  const otra = await comoCristian(() => guardarClave({ servicio: "PRUEBA-E solo C", usuario: "", secreto: "x1", quien_ve: ["C"] }));
+  if (!otra.ok) throw new Error(otra.error);
+  expect((await como(jordi, () => guardarClave({ id: otra.dato.id, servicio: "PRUEBA-E robo", usuario: "", quien_ve: ["O"] }))).ok).toBe(false);
+  expect(await como(jordi, () => verClave(otra.dato.id))).toEqual({ ok: false, error: "No tienes acceso a esta contraseña" });
+  expect(await como(jordi, () => borrarClave(otra.dato.id))).toEqual({ ok: true, dato: null });
 });
 test("Cristian la borra", async () => {
   expect(await comoCristian(() => borrarClave(id))).toEqual({ ok: true, dato: null });

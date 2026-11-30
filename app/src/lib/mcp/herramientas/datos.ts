@@ -41,13 +41,18 @@ export function herramientasDatos(s: McpServer, yo: Perfil) {
   }));
 
   s.registerTool("guardar_clave", {
-    description: "Crea (sin id) o cambia (con id) una contraseña de Recursos. Tú siempre estás en «quién la ve». Al cambiar, sin contrasena se deja la que había.",
+    description: "Crea (sin id) o cambia (con id, solo si ya la ves) una contraseña de Recursos. Tú siempre estás en «quién la ve». Al cambiar, sin contrasena se deja la que había.",
     inputSchema: {
       id: z.string().uuid().optional(), servicio: z.string().trim().min(1).max(80), usuario: z.string().max(120).default(""),
       contrasena: z.string().min(1).max(500).optional(), quien_ve: z.array(CLAVE).default([]),
     },
   }, (a) => seguroMcp("guardar_clave", async () => {
     if (!a.id && !a.contrasena) throw new ErrorMcp("Para crear una contraseña hace falta la contraseña.");
+    // Cambiar solo una que ya puedes ver: si no, al guardarla pasarías a verla (Cristian, 29 nov 2026)
+    if (a.id) {
+      const { data: hay } = await admin().from("claves").select("quien_ve").eq("id", a.id).maybeSingle();
+      if (!hay || !puedeVer(yo.clave, hay.quien_ve)) throw new ErrorMcp("No existe esa contraseña o no la puedes ver.");
+    }
     const fila = {
       servicio: a.servicio, usuario: a.usuario, quien_ve: quienVeAlGuardar(a.quien_ve, yo.clave, await todas()), actualizado_por: yo.clave,
       ...(a.contrasena ? { secreto_cifrado: cifrar(a.contrasena) } : {}),

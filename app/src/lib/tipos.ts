@@ -11,6 +11,7 @@ export type Tarea = {
   prioridad: 1 | 2 | 3; fecha: string | null; estado: Estado; descripcion: string; bloqueo: string; repeticion: string;
   lanzamiento_id: string | null; subtareas: Subtarea[]; adjuntos: Adjunto[]; actualizado_en: string;
   orden?: number | null; // orden a mano dentro de su columna (vacío = al final, orden automático)
+  orden_dia?: number | null; // orden a mano dentro de su día en el calendario del departamento (vacío = natural)
 };
 export type Actividad = { id: string; tarea_id: string; autor: ClavePersona; tipo: "comentario" | "registro"; texto: string; creado_en: string };
 export type Mensaje = { id: string; canal: string; autor: ClavePersona; texto: string; responde_a: string | null; reacciones: Record<string, ClavePersona[]>; creado_en: string };
@@ -25,7 +26,7 @@ export type Subareas = { d: Departamento; nombres: string[]; pestanas?: string[]
 export type Sop = { n: string; d: Departamento; q: ClavePersona; tipo: "loom" | "video" | "drive"; url: string; dur: string; rev: string; pasos: string[] };
 export type Documento = { n: string; d: Departamento; q: ClavePersona; url: string; act: string; c?: string; fav?: boolean };
 export type Carpeta = { n: string; color: Color; d: Departamento };
-export type Evento = { tipo: "nota" | "evento"; t: string; f: string; hora?: string; q: ClavePersona[]; d: Departamento };
+export type Evento = { tipo: "nota" | "evento"; t: string; f: string; hora?: string; q: ClavePersona[]; d: Departamento; orden?: number | null };
 export type Lanzamiento = {
   n: string; ini: string; fin: string; nota: string;
   fases?: [nombre: string, desde: string | null, hasta: string][] | null; // fases a mano (vacío = automáticas)
@@ -33,14 +34,14 @@ export type Lanzamiento = {
   docs?: MediaPieza[] | null; // documentos del lanzamiento (pestaña Documentos)
 };
 export type CanalPieza = "historias" | "reels" | "whatsapp" | "nota"; // nota: apunte en el calendario, no se publica
-export type Pieza = { l: string; canal: CanalPieza; f: string; hora: string; t: string; q: ClavePersona | ""; est: "" | "idea" | "preparada" | "publicada"; copy: string; media?: MediaPieza[] };
+export type Pieza = { l: string; canal: CanalPieza; f: string; hora: string; t: string; q: ClavePersona | ""; est: "" | "idea" | "preparada" | "publicada"; copy: string; media?: MediaPieza[]; orden?: number | null };
 // Archivo o link de una pieza: ruta en el cajón privado `archivos` (adjuntos/piezas/…); si tipo es "link", ruta es la URL
 export type MediaPieza = { nombre: string; ruta: string; tipo: "imagen" | "audio" | "video" | "archivo" | "link" };
 export type CheckLanzamiento = { l: string; f: string; n: string; q: ClavePersona; hecha: boolean };
 export type Acuerdo = { t: string; q: ClavePersona; tarea: string };
 export type Daily = { f: string; dur: string; q: ClavePersona[]; tipo: "loom" | "video" | "drive"; url: string; resumen: string; acuerdos: Acuerdo[] };
-export type ExtraDaily = { id: string; f: string; hora: string; t: string; q: ClavePersona[] };
-export type ConfigDailys = { hora: string; canceladas: string[]; horas: Record<string, string>; extras: ExtraDaily[] };
+export type ExtraDaily = { id: string; f: string; hora: string; t: string; q: ClavePersona[]; orden?: number | null };
+export type ConfigDailys = { hora: string; canceladas: string[]; horas: Record<string, string>; extras: ExtraDaily[]; ordenFija?: Record<string, number> }; // ordenFija: sitio de la daily fija en su día
 export type NotaPersonal = { t: string; color: Color; fija?: boolean };
 export type Foco = { f: string; t: string }; // f = día (AAAA-MM-DD), t = la prioridad del día
 export type Mision = { d: Departamento; f: string; ids: string[] };

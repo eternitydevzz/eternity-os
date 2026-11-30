@@ -18,7 +18,7 @@ export const ESQUEMAS = {
   sop: z.object({ n: TXT(), d: DEP, q: CLAVE, tipo: z.enum(["loom", "video", "drive"]), url: URL_, dur: TXT(20), rev: TXT(40), pasos: z.array(TXT(500)) }),
   documento: z.object({ n: TXT(), d: DEP, q: CLAVE, url: URL_, act: TXT(40), c: z.string().optional().describe("id de su carpeta"), fav: z.boolean().optional() }),
   carpeta: z.object({ n: TXT(80), color: COLOR, d: DEP }),
-  evento: z.object({ tipo: z.enum(["nota", "evento"]), t: TXT(), f: DIA, hora: HORA.optional(), q: z.array(CLAVE), d: DEP }),
+  evento: z.object({ tipo: z.enum(["nota", "evento"]), t: TXT(), f: DIA, hora: HORA.optional(), q: z.array(CLAVE), d: DEP, orden: z.number().nullable().optional().describe("sitio a mano dentro de su día (0, 1, 2…); vacío = por hora") }),
   lanzamiento: z.object({
     n: TXT(120), ini: DIA, fin: DIA, nota: TXT(5000),
     fases: z.array(z.tuple([TXT(40), DIA.nullable(), DIA])).nullable().optional().describe("4 fases [nombre, desde|null, hasta]; vacío = automáticas"),
@@ -27,6 +27,7 @@ export const ESQUEMAS = {
   pieza: z.object({
     l: z.string().uuid().describe("id del lanzamiento"), canal: z.enum(["historias", "reels", "whatsapp", "nota"]), f: DIA, hora: HORA, t: TXT(),
     q: z.union([CLAVE, z.literal("")]), est: z.enum(["", "idea", "preparada", "publicada"]), copy: TXT(10000), media: z.array(MEDIA).optional(),
+    orden: z.number().nullable().optional().describe("sitio a mano dentro de su día (0, 1, 2…); vacío = por hora"),
   }),
   check_lanzamiento: z.object({ l: z.string().uuid(), f: DIA, n: TXT(), q: CLAVE, hecha: z.boolean() }),
   daily: z.object({
@@ -35,7 +36,8 @@ export const ESQUEMAS = {
   }),
   config_dailys: z.object({
     hora: HORA, canceladas: z.array(DIA), horas: z.record(z.string(), HORA),
-    extras: z.array(z.object({ id: TXT(40), f: DIA, hora: HORA, t: TXT(), q: z.array(CLAVE) })),
+    extras: z.array(z.object({ id: TXT(40), f: DIA, hora: HORA, t: TXT(), q: z.array(CLAVE), orden: z.number().nullable().optional().describe("sitio a mano dentro de su día (0, 1, 2…); vacío = por hora") })),
+    ordenFija: z.record(z.string(), z.number()).optional().describe("día → sitio de la daily fija en ese día"),
   }),
   nota_personal: z.object({ t: TXT(2000), color: COLOR, fija: z.boolean().optional() }),
   foco: z.object({ f: DIA, t: TXT(300).describe("la prioridad del día") }),

@@ -13,6 +13,7 @@ import { useColeccion } from "@/lib/datos/coleccion";
 import { usePerfiles } from "@/lib/datos/perfiles";
 import { useTareas } from "@/lib/datos/tareas";
 import { corto, isoDe } from "@/lib/formato";
+import { cambiosOrdenDia, ordenDia } from "@/lib/orden";
 import { navegador } from "@/lib/supabase/navegador";
 import type { ClavePersona, Departamento, Elemento, Evento, Tarea } from "@/lib/tipos";
 
@@ -52,6 +53,30 @@ export function Calendario({ d, tareas, sub }: { d: Departamento; tareas: Tarea[
   const notas = eventos.items.filter((x) => x.datos.d === d);
   const notasDe = (f: string) => notas.filter((x) => x.datos.f === f).sort(porHora);
   const delDia = (f: string) => tareas.filter((t) => t.fecha === f);
+  // Todo lo de un día en una sola lista: notas y eventos por hora, luego tareas; si alguien lo ordenó arrastrando,
+  // por ese orden (Cristian, 29 nov). shortcut: con una subárea filtrada solo se reordenan las tareas que se ven.
+  type Cosa = { ref: string; nota?: Elemento<Evento>; tarea?: Tarea; orden?: number | null };
+  const cosasDe = (f: string): Cosa[] => ordenDia<Cosa>([
+    ...notasDe(f).map((x) => ({ ref: "e:" + x.id, nota: x, orden: x.datos.orden })),
+    ...delDia(f).map((t) => ({ ref: "t:" + t.id, tarea: t, orden: t.orden_dia })),
+  ], (c) => c.orden);
+  const [encima, setEncima] = useState<string | null>(null);
+
+  // Soltar encima de otra cosa del mismo día: se pone en su sitio. En otro día: pasa a ese día.
+  async function reordenar(ref: string, destino: string, f: string) {
+    const dia = cosasDe(f), desde = dia.findIndex((c) => c.ref === ref), hasta = dia.findIndex((c) => c.ref === destino);
+    if (hasta < 0 || ref === destino) return;
+    if (desde < 0) return moverDia(ref, f);
+    const guardar = (c: Cosa, o: number | null) => (c.nota ? eventos.cambiar(c.nota.id, { orden: o }) : cambiarTarea(c.tarea!.id, { orden_dia: o }));
+    const cambios = cambiosOrdenDia(dia, desde, hasta, (c) => c.orden);
+    try {
+      await Promise.all(cambios.map(([c, i]) => guardar(c, i)));
+      const quien = dia[desde];
+      toast(`«${quien.nota?.datos.t ?? quien.tarea!.titulo}» cambia de sitio`, {
+        deshacer: () => void Promise.all(cambios.map(([c]) => guardar(c, c.orden ?? null))).catch(() => toast("No se pudo deshacer.", { tipo: "error" })),
+      });
+    } catch { toast("No se pudo guardar el orden. Revisa la conexión.", { tipo: "error" }); }
+  }
 
   async function crearEnDia(tipo: TipoCal, t: string, f: string, hora?: string, alDeshacer?: () => void) {
     setNuevo(null);
@@ -95,7 +120,16 @@ export function Calendario({ d, tareas, sub }: { d: Departamento; tareas: Tarea[
   const arrastrable = (ref: string) => ({
     draggable: true,
     onDragStart: (e: DragEvent) => { setArrastrado(ref); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ref); },
-    onDragEnd: () => { setArrastrado(null); setSobre(null); },
+    onDragEnd: () => { setArrastrado(null); setSobre(null); setEncima(null); },
+    // Soltar otra cosa encima de esta
+    onDragOver: (e: DragEvent) => { if (!arrastrado || arrastrado === ref) return; e.preventDefault(); e.stopPropagation(); setEncima(ref); setSobre(null); },
+    onDragLeave: () => setEncima((s) => (s === ref ? null : s)),
+    onDrop: (e: DragEvent) => {
+      e.preventDefault(); e.stopPropagation();
+      const f = ref.startsWith("e:") ? notas.find((x) => "e:" + x.id === ref)?.datos.f : tareas.find((t) => "t:" + t.id === ref)?.fecha;
+      if (arrastrado && f) void reordenar(arrastrado, ref, f);
+      setArrastrado(null); setEncima(null);
+    },
   });
   const zona = (f: string) => ({
     onDragOver: (e: DragEvent) => { if (!arrastrado) return; e.preventDefault(); setSobre(f); },
@@ -105,14 +139,14 @@ export function Calendario({ d, tareas, sub }: { d: Departamento; tareas: Tarea[
   const botonNota = (x: Elemento<Evento>, grande = false) => {
     const I = TIPOS_CAL[x.datos.tipo][1];
     return (
-      <button key={x.id} {...arrastrable("e:" + x.id)} className={`${claseEv} ${x.datos.tipo === "evento" ? TONOS.morado : TONOS.oro} ${grande ? GRANDE : ""} ${arrastrado === "e:" + x.id ? "opacity-40" : ""}`}
+      <button key={x.id} {...arrastrable("e:" + x.id)} className={`${claseEv} ${x.datos.tipo === "evento" ? TONOS.morado : TONOS.oro} ${grande ? GRANDE : ""} ${arrastrado === "e:" + x.id ? "opacity-40" : ""} ${encima === "e:" + x.id ? "ring-2 ring-primario" : ""}`}
         onClick={(e) => { e.stopPropagation(); setAbierta(x.id); }} title={x.datos.t}>
         <I className="mr-[3px] inline h-[11px] w-[11px] align-[-1.5px]" />{x.datos.tipo === "evento" ? `${x.datos.hora} · ` : ""}{x.datos.t}
       </button>
     );
   };
   const botonTarea = (t: Tarea, grande = false) => (
-    <button key={t.id} {...arrastrable("t:" + t.id)} className={`${claseEv} ${t.estado === "hecho" ? TONOS.ok : t.prioridad === 1 ? TONOS.mal : TONOS[DEPARTAMENTOS[d].tono as Tono]} ${grande ? GRANDE : ""} ${arrastrado === "t:" + t.id ? "opacity-40" : ""}`}
+    <button key={t.id} {...arrastrable("t:" + t.id)} className={`${claseEv} ${t.estado === "hecho" ? TONOS.ok : t.prioridad === 1 ? TONOS.mal : TONOS[DEPARTAMENTOS[d].tono as Tono]} ${grande ? GRANDE : ""} ${arrastrado === "t:" + t.id ? "opacity-40" : ""} ${encima === "t:" + t.id ? "ring-2 ring-primario" : ""}`}
       onClick={(e) => { e.stopPropagation(); abrirTarea(t.id); }} title={t.titulo}>
       {t.estado === "hecho" ? "✓ " : t.prioridad === 1 ? "! " : ""}{t.id} · {t.titulo}
     </button>
@@ -148,8 +182,7 @@ export function Calendario({ d, tareas, sub }: { d: Departamento; tareas: Tarea[
             </button>
           )}
         </div>
-        {dentro && notasDe(f).map((x) => botonNota(x))}
-        {dentro && delDia(f).map((t) => botonTarea(t))}
+        {dentro && cosasDe(f).map((c) => (c.nota ? botonNota(c.nota) : botonTarea(c.tarea!)))}
         {dentro && nuevo?.n === n && (
           <div data-crear onClick={(e) => e.stopPropagation()}
             className={`ventana absolute z-[6] w-[252px] cursor-default rounded-[14px] border border-borde-fuerte bg-panel p-2.5 shadow-panel backdrop-blur-[20px] ${i % 7 >= 5 ? "right-1" : "left-1"} ${i >= 28 ? "bottom-1" : "top-8"}`}>
@@ -194,7 +227,7 @@ export function Calendario({ d, tareas, sub }: { d: Departamento; tareas: Tarea[
           <button className="grid h-9 w-9 place-items-center rounded-[14px] hover:bg-panel-2" aria-label="Mes anterior" onClick={() => cambiarMes(-1)}><ChevronLeft className="h-5 w-5" /></button>
           <b className="min-w-[150px] text-center text-[17px]">{MESES[m][0].toUpperCase() + MESES[m].slice(1)} {ano}</b>
           <button className="grid h-9 w-9 place-items-center rounded-[14px] hover:bg-panel-2" aria-label="Mes siguiente" onClick={() => cambiarMes(1)}><ChevronRight className="h-5 w-5" /></button>
-          <span className="ml-auto text-[13px] text-texto-3">Clic en un día para añadir · arrastra para cambiar de día · ! = urgente · ✓ = hecha</span>
+          <span className="ml-auto text-[13px] text-texto-3">Clic en un día para añadir · arrastra para cambiar de día o de orden · ! = urgente · ✓ = hecha</span>
         </div>
         <div className="overflow-x-auto max-[820px]:hidden">
           <div className="grid min-w-[720px] grid-cols-[repeat(7,minmax(100px,1fr))] gap-1.5">
@@ -223,8 +256,7 @@ export function Calendario({ d, tareas, sub }: { d: Departamento; tareas: Tarea[
           {porDia.map((f) => (
             <div key={f} className="border-b border-borde py-3">
               <b>{corto(f)}</b>
-              {notasMes.filter((x) => x.datos.f === f).sort(porHora).map((x) => botonNota(x, true))}
-              {conDia.filter((t) => t.fecha === f).map((t) => botonTarea(t, true))}
+              {cosasDe(f).map((c) => (c.nota ? botonNota(c.nota, true) : botonTarea(c.tarea!, true)))}
             </div>
           ))}
           {!porDia.length && <Vacio icono="calendar" texto="No hay nada con día en este mes" />}
